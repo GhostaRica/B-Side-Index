@@ -12,9 +12,3 @@
   <Note>Readings are a best guess, especially for names, so they're tried next to the original text.</Note>
   <div><button>Download dictionary</button></div>
 </Card>
-
-<style>
-  p {
-    margin: 0;
-  }
-</style>

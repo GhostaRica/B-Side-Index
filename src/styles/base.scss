@@ -1,0 +1,53 @@
+// Base element styles for the extension's pages (options, popup). Uses the colours from theme.scss.
+@use "mixins" as *;
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+input,
+select,
+button {
+  @include box(var(--surface));
+  font: inherit;
+  color: inherit;
+  padding: 7px 10px;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+button {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+
+    &:hover {
+      filter: brightness(1.1);
+    }
+  }
+}

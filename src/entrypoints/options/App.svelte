@@ -43,7 +43,7 @@
   </main>
 </div>
 
-<style>
+<style lang="scss">
   .layout {
     display: grid;
     grid-template-columns: 220px 1fr;
@@ -57,7 +57,31 @@
     padding: 20px 8px;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--surface);
+      }
+
+      &.active {
+        border-color: var(--brand);
+        background: color-mix(in srgb, var(--brand) 12%, transparent);
+      }
+    }
   }
+
   .brand {
     display: flex;
     align-items: center;
@@ -68,30 +92,12 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
-  nav a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    color: var(--text);
-    font-size: 12px;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-  nav a:hover {
-    background: var(--surface);
-  }
-  nav a.active {
-    border-color: var(--muted);
-  }
 
   main {
     max-width: 880px;
     padding: 24px 32px;
   }
+
   h1 {
     margin: 0 0 32px;
     font-size: 32px;

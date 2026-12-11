@@ -46,20 +46,13 @@
   </ul>
 </Card>
 
-<style>
-  p {
-    margin: 0;
-  }
+<style lang="scss">
+  @use "@/styles/mixins" as *;
+
   .muted {
-    color: var(--muted);
+    @include muted(inherit);
   }
-  a {
-    color: var(--accent);
-    text-decoration: none;
-  }
-  a:hover {
-    text-decoration: underline;
-  }
+
   ul {
     display: flex;
     flex-direction: column;
@@ -68,40 +61,46 @@
     padding: 0;
     list-style: none;
   }
+
+  details {
+    &[open] .chevron {
+      transform: rotate(90deg);
+    }
+  }
+
   summary {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
     cursor: pointer;
     list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
   }
-  summary::-webkit-details-marker {
-    display: none;
-  }
+
   .chevron {
     display: inline-flex;
     color: var(--muted);
     transition: transform 0.15s;
   }
-  details[open] .chevron {
-    transform: rotate(90deg);
-  }
-  pre {
-    max-height: 280px;
-    overflow: auto;
-    margin: 8px 0 0 22px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--sidebar);
-    font-size: 12px;
-    white-space: pre-wrap;
-  }
+
   .licence {
     padding: 1px 6px;
     border-radius: 4px;
     background: var(--surface-hover);
     font-size: 11px;
+  }
+
+  pre {
+    @include box(var(--sidebar));
+    max-height: 280px;
+    overflow: auto;
+    margin: 8px 0 0 22px;
+    padding: 12px;
+    font-size: 12px;
+    white-space: pre-wrap;
   }
 </style>

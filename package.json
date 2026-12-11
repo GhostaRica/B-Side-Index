@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@wxt-dev/module-svelte": "^2.0.5",
+    "sass-embedded": "^1.109.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",

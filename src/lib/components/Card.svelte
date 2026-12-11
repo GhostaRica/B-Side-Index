@@ -18,27 +18,29 @@
   <div class="body">{@render children()}</div>
 </section>
 
-<style>
+<style lang="scss">
+  @use "@/styles/mixins" as *;
+
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    @include box(var(--card));
     margin-bottom: 24px;
-  }
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    padding: 12px 16px;
-    font-size: 16px;
-    font-weight: 500;
-    border-bottom: 1px solid var(--border);
-  }
-  .body {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px;
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+    }
   }
 </style>

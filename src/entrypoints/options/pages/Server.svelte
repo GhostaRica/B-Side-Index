@@ -32,9 +32,10 @@
   </div>
 </Card>
 
-<style>
+<style lang="scss">
   .row {
     display: flex;
+    align-items: center;
     gap: 8px;
   }
 </style>

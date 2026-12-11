@@ -11,14 +11,14 @@
   <div>{@render children()}</div>
 </div>
 
-<style>
+<style lang="scss">
+  @use "@/styles/mixins" as *;
+
   .note {
+    @include box(var(--sidebar));
     display: flex;
-    gap: 8px;
     align-items: center;
+    gap: 8px;
     padding: 12px 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--sidebar);
   }
 </style>

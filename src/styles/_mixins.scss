@@ -1,0 +1,20 @@
+// Shared style patterns. In a component: <style lang="scss"> @use "@/styles/mixins" as *; </style>
+
+/// Secondary text: description lines, help text, notes.
+@mixin muted($size: 12px) {
+  color: var(--muted);
+  font-size: $size;
+}
+
+/// A bordered, rounded box (cards, notes, code blocks).
+@mixin box($background: null) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: $background;
+}
+
+/// Keyboard focus outline.
+@mixin focus-ring($offset: -1px) {
+  outline: 2px solid var(--accent);
+  outline-offset: $offset;
+}
