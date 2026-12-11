@@ -19,3 +19,25 @@ export const serverSettings = storage.defineItem<ServerSettings>("local:server",
 export async function getServerSettings(): Promise<ServerSettings> {
   return { ...DEFAULT_SERVER_SETTINGS, ...(await serverSettings.getValue()) };
 }
+
+export interface GeneralSettings {
+  showOnYouTubeMusic: boolean;
+  showOnYouTube: boolean;
+  showOnBandcamp: boolean;
+  hideWhenNotFound: boolean;
+}
+
+export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
+  showOnYouTubeMusic: true,
+  showOnYouTube: true,
+  showOnBandcamp: true,
+  hideWhenNotFound: false,
+};
+
+export const generalSettings = storage.defineItem<GeneralSettings>("local:general", {
+  fallback: DEFAULT_GENERAL_SETTINGS,
+});
+
+export async function getGeneralSettings(): Promise<GeneralSettings> {
+  return { ...DEFAULT_GENERAL_SETTINGS, ...(await generalSettings.getValue()) };
+}

@@ -5,20 +5,38 @@
   import Field from "@/lib/components/Field.svelte";
   import Note from "@/lib/components/Note.svelte";
   import Toggle from "@/lib/components/Toggle.svelte";
+  import { DEFAULT_GENERAL_SETTINGS, generalSettings, getGeneralSettings, type GeneralSettings } from "@/lib/settings";
 
-  // Local only for now: not saved yet
+  // Not saved yet: there's only a dark theme so far
   let theme = $state("system");
-  let youtubeMusic = $state(true);
-  let youtube = $state(true);
-  let bandcamp = $state(true);
-  let hideWhenNotFound = $state(false);
+
+  let settings = $state<GeneralSettings>({ ...DEFAULT_GENERAL_SETTINGS });
+
+  async function load() {
+    settings = await getGeneralSettings();
+  }
+  void load();
+
+  /** Toggles save straight away: this page has no Save button. */
+  function update<Key extends keyof GeneralSettings>(key: Key, value: GeneralSettings[Key]) {
+    settings[key] = value;
+    void generalSettings.setValue($state.snapshot(settings));
+  }
 </script>
 
 <Card title="Sites" icon={Music}>
-  <Toggle bind:checked={youtubeMusic} label="YouTube Music" description="Check the song that's playing on music.youtube.com." />
-  <Toggle bind:checked={youtube} label="YouTube" description="Check music videos on youtube.com." />
   <Toggle
-    bind:checked={bandcamp}
+    bind:checked={() => settings.showOnYouTubeMusic, (checked) => update("showOnYouTubeMusic", checked)}
+    label="YouTube Music"
+    description="Check the song that's playing on music.youtube.com."
+  />
+  <Toggle
+    bind:checked={() => settings.showOnYouTube, (checked) => update("showOnYouTube", checked)}
+    label="YouTube"
+    description="Check music videos on youtube.com."
+  />
+  <Toggle
+    bind:checked={() => settings.showOnBandcamp, (checked) => update("showOnBandcamp", checked)}
     label="Bandcamp"
     description="Check track and album pages, and the player on bandcamp.com."
   />
@@ -34,7 +52,7 @@
     </select>
   </Field>
   <Toggle
-    bind:checked={hideWhenNotFound}
+    bind:checked={() => settings.hideWhenNotFound, (checked) => update("hideWhenNotFound", checked)}
     label="Hide the badge for songs that aren't in your library"
     description="The toolbar icon still shows the result."
   />

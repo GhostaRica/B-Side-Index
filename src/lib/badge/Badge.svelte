@@ -1,0 +1,248 @@
+<!-- The on-page badge: a status pill, and when clicked a panel with the matching tracks. -->
+<script lang="ts">
+  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
+  import Settings from "@lucide/svelte/icons/settings";
+  import X from "@lucide/svelte/icons/x";
+  import Cover from "@/lib/components/Cover.svelte";
+  import TrackRow from "@/lib/components/TrackRow.svelte";
+  import { sendToBackground } from "@/lib/messages";
+  import { STATUS_DISPLAY } from "@/lib/status";
+  import type { LibraryChecker } from "./checker.svelte";
+
+  let { checker }: { checker: LibraryChecker } = $props();
+
+  const state = $derived(checker.state);
+  const display = $derived(state.status === "idle" ? null : STATUS_DISPLAY[state.status]);
+  const bestMatch = $derived(state.result?.matches[0]);
+  // The best match's cover in the pill, when the song is (probably) in the library
+  const showCover = $derived(!!bestMatch?.coverArt && ["found", "maybe", "similar"].includes(state.status));
+
+  function openSettings() {
+    void sendToBackground({ type: "openSettings" });
+  }
+
+  function onPillClick() {
+    // Nothing to show yet
+    if (state.status === "checking") {
+      return;
+    }
+    if (state.status === "unconfigured") {
+      openSettings();
+    } else {
+      checker.expanded = !checker.expanded;
+    }
+  }
+
+  function onPillKey(event: KeyboardEvent) {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onPillClick();
+    }
+  }
+
+  function onClose(event: MouseEvent) {
+    event.stopPropagation();
+    checker.dismiss();
+  }
+</script>
+
+{#if checker.visible && display}
+  <div class="badge {checker.site.badgeClass ?? ''}">
+    {#if checker.expanded && state.status !== "checking"}
+      <div class="panel">
+        {#if state.result}
+          {@const interpretation = state.result.interpretation}
+          <p class="detected">
+            Detected: <b>{interpretation.title}</b>
+            {#if interpretation.artists.length}
+              – {interpretation.artists.join(", ")}
+            {/if}
+          </p>
+          {#each state.result.matches as track (track.id)}
+            <TrackRow {track} />
+          {:else}
+            <p class="detected">No similar songs found. Searched: {state.result.queries.join(" | ")}</p>
+          {/each}
+        {:else}
+          <p>{state.error}</p>
+        {/if}
+        <div class="actions">
+          <button onclick={() => checker.recheck()}><RefreshCw size={14} />Re-check</button>
+          <button onclick={openSettings}><Settings size={14} />Settings</button>
+        </div>
+      </div>
+    {/if}
+
+    <div
+      class="pill {state.status}"
+      title={state.track?.title}
+      role="button"
+      tabindex="0"
+      aria-disabled={state.status === "checking"}
+      onclick={onPillClick}
+      onkeydown={onPillKey}
+    >
+      {#if showCover}
+        <Cover coverArt={bestMatch?.coverArt} size={22} />
+      {:else}
+        <span class="icon" class:spin={state.status === "checking"}><display.icon size={16} /></span>
+      {/if}
+      <span>{display.label}</span>
+      <button class="close" title="Hide for this song" aria-label="Hide for this song" onclick={onClose}>
+        <X size={14} />
+      </button>
+    </div>
+  </div>
+{/if}
+
+<style lang="scss">
+  .badge {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    max-width: 380px;
+    color: var(--text);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    // Clear of the YouTube Music player bar
+    &.youtube-music {
+      bottom: 88px;
+    }
+
+    // Clear of Bandcamp's cookie bar and the player on bandcamp.com
+    &.bandcamp {
+      bottom: 56px;
+    }
+  }
+
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    user-select: none;
+
+    &:hover:not(.checking) {
+      filter: brightness(1.15);
+    }
+
+    &.checking {
+      cursor: progress;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    &.found {
+      background: var(--found);
+    }
+
+    &.maybe {
+      background: var(--maybe);
+    }
+
+    &.similar {
+      background: var(--similar);
+    }
+
+    &.none {
+      background: var(--none);
+    }
+
+    &.unconfigured {
+      border-color: var(--brand);
+    }
+  }
+
+  .icon {
+    display: inline-flex;
+
+    &.spin {
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .close {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .panel {
+    width: 360px;
+    max-height: 320px;
+    overflow: auto;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+
+    p {
+      margin: 0 0 4px;
+    }
+  }
+
+  .detected {
+    color: var(--muted);
+    font-size: 12px;
+
+    b {
+      color: var(--text);
+      font-weight: 500;
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+</style>

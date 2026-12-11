@@ -1,0 +1,98 @@
+/** Text clean-up and comparison helpers shared by parsing and scoring. */
+
+const OPENING_BRACKETS = "\\(\\[【「『（〔";
+const CLOSING_BRACKETS = "\\)\\]】」』）〕";
+
+/** An innermost bracket group; group 1 is the text inside. Global: use it with replace or matchAll. */
+export const BRACKET_PATTERN = new RegExp(
+  `[${OPENING_BRACKETS}]([^${OPENING_BRACKETS}${CLOSING_BRACKETS}]*)[${CLOSING_BRACKETS}]`,
+  "g",
+);
+
+/** Marks a bracket or title part as YouTube noise rather than part of the song title. */
+export const NOISE_PATTERN =
+  /\b(official|video|audio|lyrics?|visuali[sz]er|mv|m\/v|pv|hd|hq|4k|1080p|explicit|clean|color coded|full album|audio only|videoclip|clip officiel|music video|performance video|animated video|topic|eng sub|sub)\b/i;
+
+/** Marks a different version of the same song. */
+export const VERSION_PATTERN =
+  /\b(remaster(ed)?|version|ver\.?|edit|mix|remix|live|mono|stereo|demo|acoustic|instrumental|inst\.?|cover|covered|sped up|slowed|nightcore|extended|radio|karaoke|off vocal|reverb)\b/i;
+
+export const FEATURING_PATTERN = /^\s*(feat\.?|ft\.?|featuring|with|prod\.?|by)\s/i;
+
+/** " - ", " – ", " / ", " | ", " ~ " between title and artist. */
+export const SEPARATOR_PATTERN = /\s+(?:[-–—~|｜／]|\/)\s+/;
+
+export function collapseSpaces(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+export function removeSpaces(text: string) {
+  return text.replace(/ /g, "");
+}
+
+/** Removes "(Official Video)", "[Lyrics]", "feat. X", hashtags, ... */
+export function stripNoise(title: string) {
+  const withoutNoisyBrackets = title.replace(BRACKET_PATTERN, (bracket, inner: string) => {
+    if (NOISE_PATTERN.test(inner) || FEATURING_PATTERN.test(inner)) {
+      return " ";
+    }
+    return bracket;
+  });
+  const withoutCredits = withoutNoisyBrackets.replace(/\s+(feat\.?|ft\.?|featuring|prod\.?)\s+.*$/i, "");
+  const withoutHashtags = withoutCredits.replace(/\s#\S+/g, "");
+  return collapseSpaces(withoutHashtags);
+}
+
+/** The bare song title: no brackets, no "- Remastered 2011"-style suffix. */
+export function stripVersion(title: string) {
+  const withoutBrackets = title.replace(BRACKET_PATTERN, " ");
+  const withoutSuffix = withoutBrackets.replace(
+    /\s+[-–—]\s+.*\b(remaster(ed)?|version|edit|mix|live|mono|stereo|demo|acoustic|instrumental)\b.*$/i,
+    "",
+  );
+  return collapseSpaces(withoutSuffix);
+}
+
+/** Lowercase, without Latin accents and punctuation. */
+export function normalize(text: string | undefined) {
+  return (text || "")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "") // Latin accents only: keeps Japanese dakuten
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/['’`´]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Ignores romaji spelling differences: ō, ou, oo and oh all become o, double letters become one. */
+export function looseKey(text: string) {
+  return removeSpaces(normalize(text))
+    .replace(/ou|oh(?![aeiou])/g, "o")
+    .replace(/(.)\1+/g, "$1");
+}
+
+/** How many words two normalised texts share (Dice coefficient), from 0 to 1. */
+export function wordOverlap(first: string, second: string) {
+  const firstWords = new Set(first.split(" ").filter(Boolean));
+  const secondWords = new Set(second.split(" ").filter(Boolean));
+  if (!firstWords.size || !secondWords.size) {
+    return 0;
+  }
+  let shared = 0;
+  for (const word of firstWords) {
+    if (secondWords.has(word)) {
+      shared++;
+    }
+  }
+  return (2 * shared) / (firstWords.size + secondWords.size);
+}
+
+/** "A & B feat. C" -> ["A", "B", "C"]. Also splits on 、・× and similar. */
+export function splitArtists(text: string | undefined) {
+  const parts = (text || "").split(
+    /\s*(?:,|、|&|\/|;|・|･|×|\bx\b|\bfeat\.?|\bft\.?|\bfeaturing\b|\bvs\.?|\band\b|\bwith\b)\s*/i,
+  );
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
