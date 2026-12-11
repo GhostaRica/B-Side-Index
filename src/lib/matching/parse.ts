@@ -1,8 +1,10 @@
 /** Turns what YouTube and Bandcamp show (title, channel or artist) into possible title + artist readings. */
 import {
   BRACKET_PATTERN,
+  bracketContents,
   collapseSpaces,
   NOISE_PATTERN,
+  removeBrackets,
   SEPARATOR_PATTERN,
   stripNoise,
   VERSION_PATTERN,
@@ -18,15 +20,16 @@ export function alternativeTitles(title: string): string[] {
   const cleaned = stripNoise(title);
   const alternatives = [cleaned];
   let hasBracketTitle = false;
-  for (const [, rawInner = ""] of cleaned.matchAll(BRACKET_PATTERN)) {
-    const inner = rawInner.trim();
-    if (inner && !VERSION_PATTERN.test(inner) && !NOISE_PATTERN.test(inner)) {
+  // Nested brackets count too: in "Singer [Song (English Ver.)]" the title is "Song (English Ver.)"
+  for (const inner of bracketContents(cleaned)) {
+    const ownWords = removeBrackets(inner);
+    if (ownWords && !VERSION_PATTERN.test(ownWords) && !NOISE_PATTERN.test(ownWords)) {
       alternatives.push(inner);
       hasBracketTitle = true;
     }
   }
   if (hasBracketTitle) {
-    alternatives.push(collapseSpaces(cleaned.replace(BRACKET_PATTERN, " ")));
+    alternatives.push(removeBrackets(cleaned));
   }
   for (const alternative of [...alternatives]) {
     alternatives.push(romanize(alternative)); // "トウキョウ" -> "toukyou"

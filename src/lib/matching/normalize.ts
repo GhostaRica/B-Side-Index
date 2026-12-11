@@ -9,6 +9,39 @@ export const BRACKET_PATTERN = new RegExp(
   "g",
 );
 
+/** Removes every bracket group, nested ones included: "A [B (C)]" -> "A". */
+export function removeBrackets(text: string) {
+  let result = text;
+  let previous = "";
+  while (result !== previous) {
+    previous = result;
+    result = result.replace(BRACKET_PATTERN, " ");
+  }
+  return collapseSpaces(result);
+}
+
+/** The text inside every bracket group, inner groups first: "A [B (C)]" -> ["C", "B (C)"]. */
+export function bracketContents(text: string) {
+  const contents: string[] = [];
+  // Each found group is swapped for a placeholder, so the group around it becomes innermost next round
+  const originals: string[] = [];
+  function restore(masked: string) {
+    return masked.replace(/\u0003(\d+)\u0004/g, (_, index) => originals[Number(index)] ?? "");
+  }
+
+  let masked = text;
+  let foundBefore = -1;
+  while (originals.length !== foundBefore) {
+    foundBefore = originals.length;
+    masked = masked.replace(BRACKET_PATTERN, (bracket, inner: string) => {
+      contents.push(restore(inner).trim());
+      originals.push(restore(bracket));
+      return `\u0003${originals.length - 1}\u0004`;
+    });
+  }
+  return contents;
+}
+
 /** Marks a bracket or title part as YouTube noise rather than part of the song title. */
 export const NOISE_PATTERN =
   /\b(official|video|audio|lyrics?|visuali[sz]er|mv|m\/v|pv|hd|hq|4k|1080p|explicit|clean|color coded|full album|audio only|videoclip|clip officiel|music video|performance video|animated video|topic|eng sub|sub)\b/i;
@@ -45,7 +78,7 @@ export function stripNoise(title: string) {
 
 /** The bare song title: no brackets, no "- Remastered 2011"-style suffix. */
 export function stripVersion(title: string) {
-  const withoutBrackets = title.replace(BRACKET_PATTERN, " ");
+  const withoutBrackets = removeBrackets(title);
   const withoutSuffix = withoutBrackets.replace(
     /\s+[-–—]\s+.*\b(remaster(ed)?|version|edit|mix|live|mono|stereo|demo|acoustic|instrumental)\b.*$/i,
     "",
