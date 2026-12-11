@@ -64,8 +64,8 @@ function nameKeys(names: (string | undefined)[]) {
       keys.add(key);
       const romanized = romanize(part);
       if (romanized) {
-        keys.add(artistKey(romanized)); // "カサネテト" -> "kasane teto"
-        // Mixed kanji and kana ("読谷あかね" -> "読谷 akane"): also try the Latin words alone
+        keys.add(artistKey(romanized)); // "トウキョウ" -> "toukyou"
+        // Mixed kanji and kana ("東京まち" -> "東京 machi"): also try the Latin words alone
         for (const word of romanized.match(/[a-z]{4,}/gi) ?? []) {
           keys.add(artistKey(word));
         }
@@ -83,12 +83,12 @@ export function artistMatch(pageArtists: string[], track: Track): 1 | 0 | null {
   }
 
   const libraryArtists = [...track.artists];
-  // Folders in the path are often the artist: "TRAP CHICK/Ghost Train.mp3"
+  // Folders in the path are often the artist: "Tokyo/Song.mp3"
   if (track.path) {
     const folders = track.path.split("/").slice(0, -1);
     libraryArtists.push(...folders.slice(-2));
   }
-  // Credits in the title: "Melt ice cream (feat. Hatsune Miku, Kasane Teto)"
+  // Credits in the title: "Song (feat. Tokyo)"
   for (const [, inner = ""] of track.title.matchAll(BRACKET_PATTERN)) {
     if (FEATURING_PATTERN.test(inner)) {
       libraryArtists.push(inner.replace(FEATURING_PATTERN, ""));
@@ -103,7 +103,7 @@ export function artistMatch(pageArtists: string[], track: Track): 1 | 0 | null {
       if (pageCompact === libraryCompact || looseKey(pageName) === looseKey(libraryName)) {
         return 1;
       }
-      // "TaylorSwiftVEVO" vs "Taylor Swift", "Daft Punk Official" vs "Daft Punk"
+      // "TokyoVEVO" vs "Tokyo", "Tokyo Official" vs "Tokyo"
       const longEnough = Math.min(pageCompact.length, libraryCompact.length) >= 4;
       if (longEnough && (pageCompact.includes(libraryCompact) || libraryCompact.includes(pageCompact))) {
         return 1;

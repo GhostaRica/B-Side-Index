@@ -5,6 +5,7 @@
  */
 import type { Provider } from "@/lib/providers";
 import type { Track } from "@/lib/providers/types";
+import { withAliases } from "./aliases";
 import { collapseSpaces, stripVersion } from "./normalize";
 import { parseTrack } from "./parse";
 import { romanize } from "./romanize";
@@ -59,7 +60,8 @@ function fallbackQueries(interpretations: Interpretation[], used: string[]) {
     .sort((first, second) => second.length - first.length)
     .slice(0, 4);
 
-  // Artist names, also romanised: finds "Gira Gira" by Ado when YouTube says "ギラギラ"
+  // Artist names, also romanised: when the page writes the title in kana and the library in
+  // romaji, searching for the artist still finds the song
   const artists: string[] = [];
   const primaryInterpretations = interpretations.filter((interpretation) => interpretation.primary).slice(0, 2);
   for (const interpretation of primaryInterpretations) {
@@ -108,7 +110,10 @@ function scoreTrack(pageTrack: PageTrack, interpretations: Interpretation[], tra
 }
 
 export async function lookup(provider: Provider, pageTrack: PageTrack): Promise<LookupResult> {
-  const interpretations = parseTrack(pageTrack);
+  const interpretations = parseTrack(pageTrack).map((interpretation) => ({
+    ...interpretation,
+    artists: withAliases(interpretation.artists),
+  }));
   const queries = searchQueries(interpretations);
   const matches = new Map<string, MatchedTrack>();
 

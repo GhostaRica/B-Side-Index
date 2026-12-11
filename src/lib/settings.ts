@@ -1,5 +1,6 @@
 // Local storage, not sync: the settings hold credentials
 import { storage } from "wxt/utils/storage";
+import type { ArtistAlias } from "./matching/aliases";
 import type { ProviderConfig } from "./providers/types";
 
 export interface ServerSettings {
@@ -40,4 +41,20 @@ export const generalSettings = storage.defineItem<GeneralSettings>("local:genera
 
 export async function getGeneralSettings(): Promise<GeneralSettings> {
   return { ...DEFAULT_GENERAL_SETTINGS, ...(await generalSettings.getValue()) };
+}
+
+export interface MatchingSettings {
+  artistAliases: ArtistAlias[];
+}
+
+export const DEFAULT_MATCHING_SETTINGS: MatchingSettings = {
+  artistAliases: [],
+};
+
+export const matchingSettings = storage.defineItem<MatchingSettings>("local:matching", {
+  fallback: DEFAULT_MATCHING_SETTINGS,
+});
+
+export async function getMatchingSettings(): Promise<MatchingSettings> {
+  return { ...DEFAULT_MATCHING_SETTINGS, ...(await matchingSettings.getValue()) };
 }

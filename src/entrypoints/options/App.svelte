@@ -4,18 +4,18 @@
   import type { LucideProps } from "@lucide/svelte";
   import logo from "@/assets/icon/icon.svg";
   import Info from "@lucide/svelte/icons/info";
-  import Languages from "@lucide/svelte/icons/languages";
+  import ScanSearch from "@lucide/svelte/icons/scan-search";
   import Server from "@lucide/svelte/icons/server";
   import Settings from "@lucide/svelte/icons/settings";
   import About from "./pages/About.svelte";
   import General from "./pages/General.svelte";
-  import Japanese from "./pages/Japanese.svelte";
+  import Matching from "./pages/Matching.svelte";
   import ServerPage from "./pages/Server.svelte";
 
   const PAGES: { id: string; label: string; title: string; icon: Component<LucideProps>; page: Component }[] = [
     { id: "general", label: "General", title: "General settings", icon: Settings, page: General },
     { id: "server", label: "Music server", title: "Music server", icon: Server, page: ServerPage },
-    { id: "japanese", label: "Japanese names", title: "Japanese names", icon: Languages, page: Japanese },
+    { id: "matching", label: "Matching", title: "Matching", icon: ScanSearch, page: Matching },
     { id: "about", label: "About", title: "About", icon: Info, page: About },
   ];
 

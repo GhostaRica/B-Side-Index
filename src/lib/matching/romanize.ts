@@ -145,7 +145,7 @@ export function hangulToRoman(text: string) {
 }
 
 /**
- * English spellings a katakana loanword may stand for: "ドゥーマー" -> "doomer".
+ * English spellings a katakana loanword may stand for: "ストーリー" -> "stoory", which compares equal to "story".
  * Only guesses, so they're compared exactly and never fuzzily.
  */
 function loanwordGuesses(word: string): string[] {

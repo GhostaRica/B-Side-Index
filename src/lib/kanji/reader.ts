@@ -53,7 +53,7 @@ export async function loadKanjiReader(): Promise<KanjiReader | null> {
   }
   const tokenizer = await buildTokenizer(files);
 
-  // "東京真中 feat. X" -> " トウキョウ  マンナカ feat. X": Japanese words become their reading
+  // "東京 feat. X" -> " トウキョウ  feat. X": Japanese words become their reading
   return (text: string) => {
     const words = tokenizer.tokenize(text).map((token) => {
       if (!JAPANESE.test(token.surface_form)) {

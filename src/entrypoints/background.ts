@@ -6,12 +6,13 @@ import { browser, type Browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { clearCoverCache, getCover } from "@/lib/covers";
 import { loadKanjiReader } from "@/lib/kanji/reader";
+import { setArtistAliases } from "@/lib/matching/aliases";
 import { lookup } from "@/lib/matching/lookup";
 import { setKanjiReader } from "@/lib/matching/romanize";
 import type { LookupResult, PageTrack } from "@/lib/matching/types";
 import { errorMessage, type BackgroundMessage, type Failure, type Reply } from "@/lib/messages";
 import { loadProvider, ProviderError, type Provider } from "@/lib/providers";
-import { serverSettings } from "@/lib/settings";
+import { getMatchingSettings, matchingSettings, serverSettings } from "@/lib/settings";
 
 const LOOKUP_CACHE_MS = 10 * 60 * 1000;
 
@@ -45,13 +46,21 @@ function ensureKanjiReader() {
   return kanjiReaderLoading;
 }
 
+/** Loads the artist aliases once, before the first lookup. */
+let aliasesLoading: Promise<void> | null = null;
+
+function ensureAliases() {
+  aliasesLoading ??= getMatchingSettings().then((settings) => setArtistAliases(settings.artistAliases));
+  return aliasesLoading;
+}
+
 async function cachedLookup(track: PageTrack) {
   const key = [track.source, track.title, track.artist, Math.round(track.duration || 0)].join("|");
   const cached = lookupCache.get(key);
   if (cached && Date.now() - cached.time < LOOKUP_CACHE_MS) {
     return cached.result;
   }
-  await ensureKanjiReader();
+  await Promise.all([ensureKanjiReader(), ensureAliases()]);
   const result = await lookup(await getProvider(), track);
   lookupCache.set(key, { time: Date.now(), result });
   return result;
@@ -116,6 +125,12 @@ export default defineBackground(() => {
     provider = null;
     lookupCache.clear();
     clearCoverCache();
+  });
+
+  // Other aliases can change the answer
+  matchingSettings.watch(() => {
+    aliasesLoading = null;
+    lookupCache.clear();
   });
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {

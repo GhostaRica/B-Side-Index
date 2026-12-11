@@ -11,7 +11,7 @@ import { loanwordVariants, romanize } from "./romanize";
 import type { Interpretation, PageTrack } from "./types";
 
 /**
- * Other spellings of one title: "유령열차 (Ghost Train)" -> "Ghost Train", "유령열차", "yuryeongyeolcha", ...
+ * Other spellings of one title: "東京 (Tokyo)" -> "Tokyo", "東京", ...
  * Brackets holding version info, like "(Remix)", don't count as another title.
  */
 export function alternativeTitles(title: string): string[] {
@@ -29,10 +29,10 @@ export function alternativeTitles(title: string): string[] {
     alternatives.push(collapseSpaces(cleaned.replace(BRACKET_PATTERN, " ")));
   }
   for (const alternative of [...alternatives]) {
-    alternatives.push(romanize(alternative)); // "ヒバナ" -> "hibana"
+    alternatives.push(romanize(alternative)); // "トウキョウ" -> "toukyou"
   }
   for (const alternative of [...alternatives]) {
-    alternatives.push(...loanwordVariants(alternative)); // "ドゥーマー" -> "doomer"
+    alternatives.push(...loanwordVariants(alternative)); // "ストーリー" -> "stoory"
   }
   return [...new Set(alternatives.filter(Boolean))];
 }
@@ -55,7 +55,7 @@ function splitTopLevel(text: string) {
 // so apostrophes inside words ("Don't", "Rock'n'Roll") aren't taken for quotes
 const QUOTE_PATTERN = /(?:^|\s)(?:'([^']+)'|‘([^’]+)’|"([^"]+)"|“([^”]+)”)(?=\s|$)|[「『]([^」』]+)[」』]/;
 
-/** "'Mis-Take RPG' 初音ミク & 重音テト" -> title "Mis-Take RPG", around ["初音ミク & 重音テト"] */
+/** "'Song' 東京 & Tokyo" -> title "Song", around ["東京 & Tokyo"] */
 function quotedTitle(text: string) {
   const match = text.match(QUOTE_PATTERN);
   if (!match) {
@@ -107,7 +107,7 @@ function parseYouTubeTitle(title: string, channel: string): Interpretation[] {
   const cleaned = stripNoise(title);
 
   // A bracket holding "Title / Artist" is a translated copy of the whole line:
-  // "ブレインウォッシャー / 重音テト (Brain Washer / Kasane Teto)" -> parse both lines
+  // "歌 / 東京 (Song / Tokyo)" -> parse both lines
   const lines: string[] = [];
   let mainLine = cleaned;
   for (const [bracket, inner = ""] of cleaned.matchAll(BRACKET_PATTERN)) {
@@ -131,14 +131,14 @@ function parseYouTubeTitle(title: string, channel: string): Interpretation[] {
     // Drop parts that are only noise ("Song | Official Video")
     const parts = splitTopLevel(line).filter((part) => !(NOISE_PATTERN.test(part) && part.split(" ").length <= 4));
     if (parts.length >= 2) {
-      // Usually "Artist - Title"; "Title / Singer" (Vocaloid, J-pop, K-pop) puts the title first
+      // Usually "Artist - Title"; "Title / Singer", common in J-pop and K-pop, puts the title first
       const separator = SEPARATOR_PATTERN.exec(line)?.[0].trim();
       const order = separator === "/" ? [0, 1] : [1, 0];
       for (const index of [...order, ...parts.keys()]) {
         const part = parts[index]!;
         const others = allParts.filter((other) => other !== part);
         const primary = index === order[0];
-        // "ABM - 'Mis-Take RPG' 初音ミク & 重音テト": the quoted bit is the title, the rest are singers
+        // "Tokyo - 'Song' 東京": the quoted bit is the title, the rest are singers
         const quoted = quotedTitle(part);
         if (quoted) {
           add(quoted.title, [...quoted.around, ...others, channel], primary);
