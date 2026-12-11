@@ -131,6 +131,11 @@
 <Card title="B-Side Index" icon={Info}>
   <p>{manifest.description}</p>
   <p class="muted">Version {manifest.version}</p>
+  <p class="muted">
+    Free software under the
+    <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL, version 3 or later</a>.
+    The name and icon aren't covered by the licence: published forks need their own.
+  </p>
 </Card>
 
 <Card title="Report a bug" icon={Bug}>

@@ -16,7 +16,24 @@ npm run check             # type-check the TypeScript and Svelte code
 npm run icons             # redraw src/public/icon/*.png from src/assets/icon/*.svg (needs rsvg-convert)
 ```
 
-## Licences
+## Licence
+
+Copyright (C) 2026 Roland Moons
+
+B-Side Index is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. It is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See [`LICENSE`](LICENSE) for the full text.
+
+### Name and icon
+
+As an additional term under section 7(e) of the licence, it grants no rights to the name
+"B-Side Index" or to the B-Side Index icon. Forks are welcome, but a version you publish yourself
+(for example in a browser's add-on store) must use its own name and icon, so that people can tell
+it apart from the original.
+
+## Third-party licences
 
 Third-party code bundled into the extension. Their licence texts are in
 [`src/assets/licences/`](src/assets/licences/) and shown on the options page under **About**:

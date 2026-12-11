@@ -2,6 +2,7 @@
   "name": "B-Side-Index",
   "description": "Checks if the song playing on YouTube, YouTube Music or Bandcamp is already in your Subsonic or Ampache music library.",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
