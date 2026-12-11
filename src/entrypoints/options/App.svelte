@@ -20,7 +20,7 @@
   ];
 
   // The section lives in the URL hash, so reloads and links keep it
-  const fromHash = () => PAGES.find((p) => `#${p.id}` === location.hash) ?? PAGES[0]!;
+  const fromHash = () => PAGES.find((page) => `#${page.id}` === location.hash) ?? PAGES[0]!;
   let current = $state.raw(fromHash());
 </script>
 
@@ -29,10 +29,10 @@
 <div class="layout">
   <nav>
     <div class="brand"><img src={logo} alt="" width="28" height="28" />B-Side Index</div>
-    {#each PAGES as p (p.id)}
-      <a href="#{p.id}" class:active={p.id === current.id} aria-current={p.id === current.id ? "page" : undefined}>
-        <p.icon size={16} />
-        {p.label}
+    {#each PAGES as page (page.id)}
+      <a href="#{page.id}" class:active={page.id === current.id} aria-current={page.id === current.id ? "page" : undefined}>
+        <page.icon size={16} />
+        {page.label}
       </a>
     {/each}
   </nav>
