@@ -126,7 +126,9 @@ function scoreTrack(pageTrack: PageTrack, interpretations: Interpretation[], tra
 }
 
 export async function lookup(provider: Provider, pageTrack: PageTrack): Promise<LookupResult> {
-  const interpretations = readTitles(pageTrack).map((interpretation) => ({
+  const detected = readTitles(pageTrack);
+  // Aliases count for matching, but the result shows the artists as the page has them
+  const interpretations = detected.map((interpretation) => ({
     ...interpretation,
     artists: withAliases(interpretation.artists),
   }));
@@ -178,5 +180,5 @@ export async function lookup(provider: Provider, pageTrack: PageTrack): Promise<
   const best = top[0]?.match;
   const status = best === "found" || best === "maybe" || best === "similar" ? best : "none";
   // parseTrack always returns at least one interpretation
-  return { status, interpretation: interpretations[0]!, queries, matches: top };
+  return { status, interpretation: detected[0]!, queries, matches: top };
 }

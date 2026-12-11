@@ -76,12 +76,15 @@ function quotedTitle(text: string) {
 }
 
 function interpretation(title: string, artists: (string | undefined)[], primary = true): Interpretation {
-  return {
-    title,
-    alternatives: alternativeTitles(title),
-    artists: artists.filter((artist): artist is string => !!artist),
-    primary,
-  };
+  // The same artist often comes from both the title and the channel
+  const unique: string[] = [];
+  for (const artist of artists) {
+    const isNew = artist && !unique.some((existing) => existing.toLowerCase() === artist.toLowerCase());
+    if (isNew) {
+      unique.push(artist);
+    }
+  }
+  return { title, alternatives: alternativeTitles(title), artists: unique, primary };
 }
 
 export function parseTrack(track: PageTrack): Interpretation[] {
