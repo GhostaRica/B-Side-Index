@@ -1,7 +1,10 @@
 // Shared colours for every panel. Import once per entrypoint (main.ts / content script).
 // :host makes them work inside the on-page badge's shadow root too, where :root doesn't apply.
-:root,
-:host {
+//
+// The theme comes from a data-theme attribute ("system", "dark" or "light") on <html>, or on
+// the badge's shadow host, set from the settings. Without one it follows the system.
+
+@mixin dark-colors {
   color-scheme: dark;
 
   // surfaces
@@ -11,25 +14,74 @@
   --surface: #2f2f2f;
   --surface-hover: #3a3a3a;
   --border: #3d3d3d;
-  --radius: 6px;
 
-  // brand: the purple of the icon's label
-  --brand: #8b5cf6;
-  --accent: #a78bfa; // links, focus rings: lighter, so it reads on dark backgrounds
-  --primary: #7c3aed; // primary buttons: darker, so white text on it stays readable
-  --on: var(--brand); // switched-on toggles
+  // links, focus rings: lighter, so it reads on dark backgrounds
+  --accent: #a78bfa;
 
   // text
   --text: #e8e8e8;
   --muted: #9e9e9e;
+  --on-status: #e8e8e8; // on the coloured status pills and tags
 
-  // library status
-  --found: #2e7d32;
-  --maybe: #a07800;
-  --similar: #6d4c41;
-  --none: #c62828;
+  // library status, as text
   --ok: #66bb6a;
   --error: #ef5350;
   --maybe-text: #ffca28;
   --similar-text: #bcaaa4;
+}
+
+@mixin light-colors {
+  color-scheme: light;
+
+  // surfaces
+  --bg: #f4f4f5;
+  --sidebar: #e9e9eb;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #ececee;
+  --border: #d4d4d8;
+
+  // links, focus rings: darker, so it reads on light backgrounds
+  --accent: #6d28d9;
+
+  // text
+  --text: #1f1f1f;
+  --muted: #5f5f66;
+  --on-status: #ffffff;
+
+  // library status, as text
+  --ok: #2e7d32;
+  --error: #c62828;
+  --maybe-text: #8a6500;
+  --similar-text: #6d4c41;
+}
+
+:root,
+:host {
+  @include dark-colors;
+
+  --radius: 6px;
+
+  // brand: the purple of the icon's label
+  --brand: #8b5cf6;
+  --primary: #7c3aed; // primary buttons: darker, so white text on it stays readable
+  --on: var(--brand); // switched-on toggles
+
+  // library status, as backgrounds
+  --found: #2e7d32;
+  --maybe: #a07800;
+  --similar: #6d4c41;
+  --none: #c62828;
+}
+
+:root[data-theme="light"],
+:host([data-theme="light"]) {
+  @include light-colors;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]),
+  :host(:not([data-theme="dark"])) {
+    @include light-colors;
+  }
 }

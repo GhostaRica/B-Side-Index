@@ -12,6 +12,7 @@ import {
   DEFAULT_GENERAL_SETTINGS,
   generalSettings,
   getGeneralSettings,
+  followThemeSetting,
   serverSettings,
   type GeneralSettings,
 } from "@/lib/settings";
@@ -48,6 +49,7 @@ export async function runChecker(context: ContentScriptContext, site: Site) {
     },
   });
   ui.mount();
+  void followThemeSetting(ui.shadowHost);
   await checker.start();
 }
 

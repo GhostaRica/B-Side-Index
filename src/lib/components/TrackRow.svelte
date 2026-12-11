@@ -91,6 +91,12 @@
     font-weight: 400;
     vertical-align: 1px;
 
+    &.found,
+    &.maybe,
+    &.similar {
+      color: var(--on-status);
+    }
+
     &.found {
       background: var(--found);
     }

@@ -5,10 +5,13 @@
   import Field from "@/lib/components/Field.svelte";
   import Note from "@/lib/components/Note.svelte";
   import Toggle from "@/lib/components/Toggle.svelte";
-  import { DEFAULT_GENERAL_SETTINGS, generalSettings, getGeneralSettings, type GeneralSettings } from "@/lib/settings";
-
-  // Not saved yet: there's only a dark theme so far
-  let theme = $state("system");
+  import {
+    DEFAULT_GENERAL_SETTINGS,
+    generalSettings,
+    getGeneralSettings,
+    type GeneralSettings,
+    type Theme,
+  } from "@/lib/settings";
 
   let settings = $state<GeneralSettings>({ ...DEFAULT_GENERAL_SETTINGS });
 
@@ -45,7 +48,7 @@
 
 <Card title="User interface" icon={Monitor}>
   <Field label="Color theme">
-    <select bind:value={theme}>
+    <select bind:value={() => settings.theme, (theme: Theme) => update("theme", theme)}>
       <option value="system">System</option>
       <option value="dark">Dark</option>
       <option value="light">Light</option>

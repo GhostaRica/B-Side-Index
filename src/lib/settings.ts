@@ -21,11 +21,15 @@ export async function getServerSettings(): Promise<ServerSettings> {
   return { ...DEFAULT_SERVER_SETTINGS, ...(await serverSettings.getValue()) };
 }
 
+/** "system" follows the light or dark setting of the operating system. */
+export type Theme = "system" | "dark" | "light";
+
 export interface GeneralSettings {
   showOnYouTubeMusic: boolean;
   showOnYouTube: boolean;
   showOnBandcamp: boolean;
   hideWhenNotFound: boolean;
+  theme: Theme;
 }
 
 export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
@@ -33,6 +37,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   showOnYouTube: true,
   showOnBandcamp: true,
   hideWhenNotFound: false,
+  theme: "system",
 };
 
 export const generalSettings = storage.defineItem<GeneralSettings>("local:general", {
@@ -41,6 +46,14 @@ export const generalSettings = storage.defineItem<GeneralSettings>("local:genera
 
 export async function getGeneralSettings(): Promise<GeneralSettings> {
   return { ...DEFAULT_GENERAL_SETTINGS, ...(await generalSettings.getValue()) };
+}
+
+/** Keeps the element's data-theme attribute, which theme.scss reads, in step with the theme setting. */
+export async function followThemeSetting(element: HTMLElement) {
+  element.dataset.theme = (await getGeneralSettings()).theme;
+  generalSettings.watch(async () => {
+    element.dataset.theme = (await getGeneralSettings()).theme;
+  });
 }
 
 export interface MatchingSettings {
