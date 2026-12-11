@@ -58,7 +58,9 @@
       height: $knob;
       border-radius: 50%;
       background: var(--muted);
-      transition: transform 0.15s, background 0.15s;
+      transition:
+        transform 0.15s,
+        background 0.15s;
     }
 
     input:checked + & {

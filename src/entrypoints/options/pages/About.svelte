@@ -8,7 +8,6 @@
   import Info from "@lucide/svelte/icons/info";
   import Scale from "@lucide/svelte/icons/scale";
   import Card from "@/lib/components/Card.svelte";
-  import doublearrayLicence from "@/assets/licences/doublearray.txt?raw";
   import kuromojiLicence from "@/assets/licences/kuromoji.txt?raw";
   import lucideLicence from "@/assets/licences/lucide.txt?raw";
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
@@ -136,8 +135,8 @@
 
 <Card title="Report a bug" icon={Bug}>
   <p>
-    Found something that doesn't work? Open an issue on GitHub. The debug info below is filled in for you; it
-    doesn't include your server address or sign-in details.
+    Found something that doesn't work? Open an issue on GitHub. The debug info below is filled in for you; it doesn't
+    include your server address or sign-in details.
   </p>
   <pre class="debug">{debugInfo || "Collecting…"}</pre>
   <div class="actions">

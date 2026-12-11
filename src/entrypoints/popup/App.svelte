@@ -5,7 +5,7 @@
   import Settings from "@lucide/svelte/icons/settings";
   import logo from "@/assets/icon/icon.svg";
   import TrackRow from "@/lib/components/TrackRow.svelte";
-  import { sendToBackground, type ContentMessage, type PageState } from "@/lib/messages";
+  import type { ContentMessage, PageState } from "@/lib/messages";
   import { STATUS_DISPLAY } from "@/lib/status";
 
   /** How often to ask the page again while it's still checking. */

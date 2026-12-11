@@ -55,9 +55,13 @@ function ensureAliases() {
 }
 
 async function cachedLookup(track: PageTrack) {
-  const key = [track.source, track.title, track.originalTitle ?? "", track.artist, Math.round(track.duration || 0)].join(
-    "|",
-  );
+  const key = [
+    track.source,
+    track.title,
+    track.originalTitle ?? "",
+    track.artist,
+    Math.round(track.duration || 0),
+  ].join("|");
   const cached = lookupCache.get(key);
   if (cached && Date.now() - cached.time < LOOKUP_CACHE_MS) {
     return cached.result;

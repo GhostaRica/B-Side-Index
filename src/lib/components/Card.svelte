@@ -3,11 +3,7 @@
   import type { Component, Snippet } from "svelte";
   import type { LucideProps } from "@lucide/svelte";
 
-  let {
-    title,
-    icon: Icon,
-    children,
-  }: { title: string; icon?: Component<LucideProps>; children: Snippet } = $props();
+  let { title, icon: Icon, children }: { title: string; icon?: Component<LucideProps>; children: Snippet } = $props();
 </script>
 
 <section class="card">

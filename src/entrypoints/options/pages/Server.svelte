@@ -21,7 +21,7 @@
   let loaded = $state(false);
   let providerId = $state(PROVIDERS[0]!.id);
   /** Per provider, so switching type keeps unsaved input. */
-  let configs = $state<Record<string, ProviderConfig>>({});
+  const configs = $state<Record<string, ProviderConfig>>({});
   let status = $state<Status>({ text: "", kind: "" });
   let busy = $state(false);
 

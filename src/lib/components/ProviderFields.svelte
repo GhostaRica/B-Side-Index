@@ -3,13 +3,7 @@
   import Field from "./Field.svelte";
   import Toggle from "./Toggle.svelte";
   import type { FullAutoFill } from "svelte/elements";
-  import {
-    isOn,
-    visibleFields,
-    type InputField,
-    type ProviderConfig,
-    type ProviderDefinition,
-  } from "@/lib/providers";
+  import { isOn, visibleFields, type InputField, type ProviderConfig, type ProviderDefinition } from "@/lib/providers";
 
   let { definition, config = $bindable() }: { definition: ProviderDefinition; config: ProviderConfig } = $props();
 

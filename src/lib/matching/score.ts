@@ -22,7 +22,10 @@ const DURATION_TOLERANCE_SECONDS = 3;
 function compareTitles(pageTitle: string, libraryTitle: string) {
   const page = normalize(pageTitle);
   const library = normalize(libraryTitle);
-  if (page && (page === library || removeSpaces(page) === removeSpaces(library) || looseKey(page) === looseKey(library))) {
+  if (
+    page &&
+    (page === library || removeSpaces(page) === removeSpaces(library) || looseKey(page) === looseKey(library))
+  ) {
     return 1;
   }
   const pageBare = normalize(stripVersion(pageTitle));

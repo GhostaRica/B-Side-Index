@@ -3,6 +3,8 @@
   import { sendToBackground } from "@/lib/messages";
 
   /** coverArt -> data: URL, for as long as the page is open. */
+  // A plain cache, not UI state, so it does not need to be reactive.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
   const cache = new Map<string, Promise<string | null>>();
 
   function loadCover(coverArt: string) {

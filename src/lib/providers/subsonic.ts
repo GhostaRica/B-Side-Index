@@ -72,7 +72,7 @@ function createClient(config: SubsonicConfig): ProviderClient {
     // The API's parameter names: u user, v version, c client, f format, p password, t token, s salt
     const query = new URLSearchParams({ u: config.username, v: API_VERSION, c: CLIENT_NAME, f: "json" });
     if (isOn(config.legacyAuth)) {
-      query.set("p", "enc:" + utf8Hex(config.password));
+      query.set("p", `enc:${utf8Hex(config.password)}`);
     } else {
       const salt = randomHex(8);
       query.set("t", md5(config.password + salt));

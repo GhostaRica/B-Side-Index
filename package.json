@@ -13,14 +13,26 @@
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
     "check": "wxt prepare && svelte-check --tsconfig ./tsconfig.json",
-    "icons": "for s in 32 48 128; do rsvg-convert -w $s -h $s src/assets/icon/icon.svg -o src/public/icon/$s.png; done && rsvg-convert -w 16 -h 16 src/assets/icon/icon-16.svg -o src/public/icon/16.png"
+    "icons": "for s in 32 48 128; do rsvg-convert -w $s -h $s src/assets/icon/icon.svg -o src/public/icon/$s.png; done && rsvg-convert -w 16 -h 16 src/assets/icon/icon-16.svg -o src/public/icon/16.png",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@wxt-dev/module-svelte": "^2.0.5",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-svelte": "^4.2.0",
     "sass-embedded": "^1.109.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
     "wxt": "^0.21.5"
   },
   "dependencies": {

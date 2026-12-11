@@ -12,7 +12,5 @@ export function requestServerAccess(serverUrl: string): Promise<boolean> {
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new Error("The URL must start with http:// or https://");
   }
-  return browser.permissions
-    .request({ origins: [`${url.protocol}//${url.hostname}/*`, ...SITES] })
-    .catch(() => false);
+  return browser.permissions.request({ origins: [`${url.protocol}//${url.hostname}/*`, ...SITES] }).catch(() => false);
 }

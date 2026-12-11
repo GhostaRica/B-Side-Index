@@ -30,7 +30,11 @@
   <nav>
     <div class="brand"><img src={logo} alt="" width="28" height="28" />B-Side Index</div>
     {#each PAGES as page (page.id)}
-      <a href="#{page.id}" class:active={page.id === current.id} aria-current={page.id === current.id ? "page" : undefined}>
+      <a
+        href="#{page.id}"
+        class:active={page.id === current.id}
+        aria-current={page.id === current.id ? "page" : undefined}
+      >
         <page.icon size={16} />
         {page.label}
       </a>

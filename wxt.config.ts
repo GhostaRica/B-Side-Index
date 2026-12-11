@@ -9,7 +9,8 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: "B-Side Index",
     short_name: "B-Side Index",
-    description: "Checks if the song playing on YouTube, YouTube Music or Bandcamp is already in your Subsonic or Ampache music library.",
+    description:
+      "Checks if the song playing on YouTube, YouTube Music or Bandcamp is already in your Subsonic or Ampache music library.",
     permissions: ["storage"],
     host_permissions: ["*://www.youtube.com/*", "*://music.youtube.com/*", "*://*.bandcamp.com/*"],
     optional_host_permissions: ["*://*/*"],

@@ -2,7 +2,7 @@
 <script lang="ts">
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import Settings from "@lucide/svelte/icons/settings";
-  import X from "@lucide/svelte/icons/x";
+  import Close from "@lucide/svelte/icons/x";
   import Cover from "@/lib/components/Cover.svelte";
   import TrackRow from "@/lib/components/TrackRow.svelte";
   import { sendToBackground } from "@/lib/messages";
@@ -92,7 +92,7 @@
       {/if}
       <span>{display.label}</span>
       <button class="close" title="Hide for this song" aria-label="Hide for this song" onclick={onClose}>
-        <X size={14} />
+        <Close size={14} />
       </button>
     </div>
   </div>
@@ -110,7 +110,12 @@
     gap: 6px;
     max-width: 380px;
     color: var(--text);
-    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font:
+      13px/1.4 system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
 
     // Clear of the YouTube Music player bar
     &.youtube-music {

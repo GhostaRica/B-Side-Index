@@ -23,13 +23,13 @@ const KANA: Record<string, string> = Object.fromEntries(
     .split(" ")
     .map((pair) => [pair[0], pair.slice(1)]),
 );
-const SMALL_Y: Record<string, string> = { "ゃ": "a", "ゅ": "u", "ょ": "o" };
-const SMALL_VOWELS: Record<string, string> = { "ぁ": "a", "ぃ": "i", "ぅ": "u", "ぇ": "e", "ぉ": "o", "ゎ": "a" };
+const SMALL_Y: Record<string, string> = { ゃ: "a", ゅ: "u", ょ: "o" };
+const SMALL_VOWELS: Record<string, string> = { ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o", ゎ: "a" };
 
 /** ウォ wo, ファ fa, ティ ti, シェ she, ヴァ va, ツァ tsa */
 function withSmallVowel(previous: string, vowel: string) {
   if (previous === "u") {
-    return "w" + vowel;
+    return `w${vowel}`;
   }
   if (/^(fu|vu|tsu)$/.test(previous)) {
     return previous.slice(0, -1) + vowel;
@@ -87,7 +87,7 @@ export function kanaToRomaji(input: string, { longVowels = false } = {}) {
       if (/(sh|ch|j)$/.test(base)) {
         replacePrevious(base + smallY);
       } else {
-        replacePrevious(base + "y" + smallY);
+        replacePrevious(`${base}y${smallY}`);
       }
       continue;
     }
@@ -117,10 +117,13 @@ export function kanaToRomaji(input: string, { longVowels = false } = {}) {
   return collapseSpaces(output);
 }
 
+// prettier-ignore
 const HANGUL_INITIALS = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"];
+// prettier-ignore
 const HANGUL_MEDIALS = [
   "a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i",
 ];
+// prettier-ignore
 const HANGUL_FINALS = [
   "", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t",
 ];

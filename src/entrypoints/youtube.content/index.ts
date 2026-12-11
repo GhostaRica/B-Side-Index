@@ -79,8 +79,7 @@ function youtubeSite(): Site {
     // On youtube.com the page itself is the most reliable for the current video
     const originalTitle = readOriginalTitle();
     const pageTitle = document.title.replace(/^\(\d+\)\s*/, "").replace(/\s*-\s*YouTube$/, "");
-    const title =
-      textOf("ytd-watch-metadata h1 yt-formatted-string") || textOf("h1.ytd-watch-metadata") || pageTitle;
+    const title = textOf("ytd-watch-metadata h1 yt-formatted-string") || textOf("h1.ytd-watch-metadata") || pageTitle;
     const artist =
       textOf("ytd-watch-metadata #channel-name a") ||
       textOf("#owner #channel-name a") ||
