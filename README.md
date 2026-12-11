@@ -12,6 +12,7 @@ npm run build             # → .output/chrome-mv3/
 npm run build:firefox     # → .output/firefox-mv3/
 npm run zip               # store-ready zips
 npm run zip:firefox
+npm run check             # type-check the TypeScript and Svelte code
 ```
 
 ## Licences

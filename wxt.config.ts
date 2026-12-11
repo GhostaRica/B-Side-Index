@@ -2,6 +2,7 @@ import { defineConfig } from "wxt";
 
 // https://wxt.dev/api/config.html
 export default defineConfig({
+  modules: ["@wxt-dev/module-svelte"],
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     name: "B-Side Index",
