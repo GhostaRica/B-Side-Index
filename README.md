@@ -13,9 +13,16 @@ npm run build:firefox     # → .output/firefox-mv3/
 npm run zip               # store-ready zips
 npm run zip:firefox
 npm run check             # type-check the TypeScript and Svelte code
+npm run icons             # redraw src/public/icon/*.png from src/assets/icon/*.svg (needs rsvg-convert)
 ```
 
 ## Licences
+
+Third-party code bundled into the extension. Their licence texts are in
+[`src/assets/licences/`](src/assets/licences/) and shown on the options page under **About**:
+
+- [Lucide](https://lucide.dev) icons (ISC; some icons derived from Feather, MIT)
+- [Svelte](https://svelte.dev) (MIT)
 
 The kanji support bundles code from kuromoji.js (Apache-2.0) and, if downloaded, uses its IPADIC
 dictionary (IPADIC licence; see kuromoji's NOTICE.md).

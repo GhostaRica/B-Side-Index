@@ -12,7 +12,8 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
-    "check": "wxt prepare && svelte-check --tsconfig ./tsconfig.json"
+    "check": "wxt prepare && svelte-check --tsconfig ./tsconfig.json",
+    "icons": "for s in 32 48 128; do rsvg-convert -w $s -h $s src/assets/icon/icon.svg -o src/public/icon/$s.png; done && rsvg-convert -w 16 -h 16 src/assets/icon/icon-16.svg -o src/public/icon/16.png"
   },
   "devDependencies": {
     "@wxt-dev/module-svelte": "^2.0.5",
@@ -22,6 +23,7 @@
     "wxt": "^0.21.5"
   },
   "dependencies": {
+    "@lucide/svelte": "^1.89.0",
     "kuromoji": "0.1.2"
   }
 }

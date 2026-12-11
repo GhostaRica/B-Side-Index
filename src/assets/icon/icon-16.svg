@@ -1,0 +1,6 @@
+<!-- B-Side Index icon, simplified for 16 px: bigger label and letter, no grooves. Source for public/icon/16.png. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="60" fill="#161616" stroke="#5a5a5a" stroke-width="7"/>
+  <circle cx="64" cy="64" r="42" fill="#8b5cf6"/>
+  <path d="M53 46H66C73 46 77 49.5 77 55C77 58.5 75 61 72 62.5C76 63.8 79 67 79 71.5C79 78 74.5 82 66.5 82H53ZM60 52V60.5H65.5C68.5 60.5 70 59 70 56.2C70 53.5 68.5 52 65.5 52ZM60 66V76H66C69.8 76 71.8 74.3 71.8 71C71.8 67.7 69.8 66 66 66Z" fill="#fff" fill-rule="evenodd" transform="translate(64 64) scale(1.55) translate(-66 -64)"/>
+</svg>

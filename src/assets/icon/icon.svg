@@ -1,0 +1,16 @@
+<!-- B-Side Index icon: a record with a "B" on its label. Source for public/icon/*.png (32, 48, 128 px). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="61" fill="#161616" stroke="#5a5a5a" stroke-width="3"/>
+  <!-- grooves -->
+  <g fill="none" stroke="#fff" stroke-opacity="0.08" stroke-width="1.5">
+    <circle cx="64" cy="64" r="54"/>
+    <circle cx="64" cy="64" r="47"/>
+    <circle cx="64" cy="64" r="40"/>
+    <circle cx="64" cy="64" r="33"/>
+  </g>
+  <!-- light reflections on the vinyl -->
+  <path d="M64 64 L22 22 A60 60 0 0 1 50 6 Z M64 64 L106 106 A60 60 0 0 1 78 122 Z" fill="#fff" fill-opacity="0.07"/>
+  <!-- label -->
+  <circle cx="64" cy="64" r="27" fill="#8b5cf6"/>
+  <path d="M53 46H66C73 46 77 49.5 77 55C77 58.5 75 61 72 62.5C76 63.8 79 67 79 71.5C79 78 74.5 82 66.5 82H53ZM60 52V60.5H65.5C68.5 60.5 70 59 70 56.2C70 53.5 68.5 52 65.5 52ZM60 66V76H66C69.8 76 71.8 74.3 71.8 71C71.8 67.7 69.8 66 66 66Z" fill="#fff" fill-rule="evenodd"/>
+</svg>

@@ -2,6 +2,8 @@ import { defineConfig } from "wxt";
 
 // https://wxt.dev/api/config.html
 export default defineConfig({
+  srcDir: "src",
+  publicDir: "src/public",
   modules: ["@wxt-dev/module-svelte"],
   manifestVersion: 3,
   manifest: ({ browser }) => ({
