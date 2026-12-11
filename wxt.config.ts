@@ -19,8 +19,12 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: "{296ee998-ab68-4b59-a6df-4be2b14c23a3}",
-          strict_min_version: "121.0",
+          // 140 is the first version with data_collection_permissions (Android: 142)
+          strict_min_version: "140.0",
           data_collection_permissions: { required: ["none"] },
+        },
+        gecko_android: {
+          strict_min_version: "142.0",
         },
       },
     }),
