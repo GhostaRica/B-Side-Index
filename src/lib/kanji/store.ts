@@ -5,7 +5,8 @@
  */
 
 const VERSION = "kuromoji-0.1.2";
-const BASE_URL = "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/";
+// The official kuromoji.js repository, at the 0.1.2 release tag
+const BASE_URL = "https://raw.githubusercontent.com/takuyaa/kuromoji.js/0.1.2/dict/";
 
 /** File name -> size in bytes and SHA-256 of each gzipped dictionary file. */
 const DICTIONARY_FILES: Record<string, { size: number; sha256: string }> = {

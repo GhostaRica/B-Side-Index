@@ -109,7 +109,7 @@
     Lets matching read kanji, so a video by <b>東京</b> can match <b>Tokyo</b> in your library. Uses the IPADIC
     dictionary from
     <a href="https://github.com/takuyaa/kuromoji.js" target="_blank" rel="noopener">kuromoji.js</a>, downloaded once
-    from cdn.jsdelivr.net, checked against known checksums and stored in the extension.
+    from its GitHub release, checked against known checksums and stored in the extension.
   </p>
   <Note>Readings are a best guess, especially for names, so they're tried next to the original text.</Note>
 
