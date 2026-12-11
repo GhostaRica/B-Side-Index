@@ -1,6 +1,10 @@
 <script lang="ts">
   import { browser } from "wxt/browser";
+  import Bug from "@lucide/svelte/icons/bug";
+  import Check from "@lucide/svelte/icons/check";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
+  import Copy from "@lucide/svelte/icons/copy";
+  import ExternalLink from "@lucide/svelte/icons/external-link";
   import Info from "@lucide/svelte/icons/info";
   import Scale from "@lucide/svelte/icons/scale";
   import Card from "@/lib/components/Card.svelte";
@@ -10,6 +14,100 @@
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
 
   const manifest = browser.runtime.getManifest();
+
+  const ISSUES_URL = "https://github.com/GhostaRica/B-Side-Index/issues/new";
+
+  const OPERATING_SYSTEMS: Record<string, string> = {
+    win: "Windows",
+    mac: "macOS",
+    linux: "Linux",
+    android: "Android",
+    cros: "ChromeOS",
+    openbsd: "OpenBSD",
+    fuchsia: "Fuchsia",
+  };
+
+  interface BrandVersion {
+    brand: string;
+    version: string;
+  }
+
+  /** "Firefox 135.0", "Google Chrome 133.0.6943.98", ... */
+  async function browserName() {
+    // Firefox and its forks say who they are
+    const runtime = browser.runtime as { getBrowserInfo?: () => Promise<{ name: string; version: string }> };
+    if (runtime.getBrowserInfo) {
+      const info = await runtime.getBrowserInfo();
+      return `${info.name} ${info.version}`;
+    }
+    // Chromium browsers list their brands; the made-up "Not A Brand" entries and plain Chromium go last
+    const userAgentData = (
+      navigator as {
+        userAgentData?: { getHighEntropyValues(hints: string[]): Promise<{ fullVersionList?: BrandVersion[] }> };
+      }
+    ).userAgentData;
+    if (userAgentData) {
+      const values = await userAgentData.getHighEntropyValues(["fullVersionList"]);
+      const brands = (values.fullVersionList ?? []).filter((entry) => !/not.a.brand/i.test(entry.brand));
+      const named = brands.find((entry) => entry.brand !== "Chromium") ?? brands[0];
+      if (named) {
+        return `${named.brand} ${named.version}`;
+      }
+    }
+    return navigator.userAgent;
+  }
+
+  async function operatingSystem() {
+    const platform = await browser.runtime.getPlatformInfo();
+    return `${OPERATING_SYSTEMS[platform.os] ?? platform.os} (${platform.arch})`;
+  }
+
+  let debugInfo = $state("");
+  let copied = $state(false);
+
+  async function loadDebugInfo() {
+    const [browserText, systemText] = await Promise.all([
+      browserName().catch(() => navigator.userAgent),
+      operatingSystem().catch(() => "unknown"),
+    ]);
+    debugInfo = [
+      `B-Side Index: ${manifest.version}`,
+      `Browser: ${browserText}`,
+      `Operating system: ${systemText}`,
+    ].join("\n");
+  }
+  void loadDebugInfo();
+
+  const issueUrl = $derived.by(() => {
+    const body = [
+      "**What happened?**",
+      "",
+      "",
+      "**What did you expect?**",
+      "",
+      "",
+      "**Page where it happened (link)**",
+      "",
+      "",
+      "**Debug info**",
+      "```",
+      debugInfo,
+      "```",
+    ].join("\n");
+    return `${ISSUES_URL}?body=${encodeURIComponent(body)}`;
+  });
+
+  function openIssue() {
+    window.open(issueUrl, "_blank", "noopener");
+  }
+
+  async function copyDebugInfo() {
+    await navigator.clipboard.writeText(debugInfo);
+    copied = true;
+    setTimeout(() => {
+      copied = false;
+    }, 2000);
+  }
 
   /** Third-party code bundled into the extension. Their licences ask for the text to ship with it. */
   const LIBRARIES = [
@@ -34,6 +132,26 @@
 <Card title="B-Side Index" icon={Info}>
   <p>{manifest.description}</p>
   <p class="muted">Version {manifest.version}</p>
+</Card>
+
+<Card title="Report a bug" icon={Bug}>
+  <p>
+    Found something that doesn't work? Open an issue on GitHub. The debug info below is filled in for you; it
+    doesn't include your server address or sign-in details.
+  </p>
+  <pre class="debug">{debugInfo || "Collecting…"}</pre>
+  <div class="actions">
+    <button class="primary" onclick={openIssue} disabled={!debugInfo}>
+      <ExternalLink size={16} />Report on GitHub
+    </button>
+    <button onclick={copyDebugInfo} disabled={!debugInfo}>
+      {#if copied}
+        <Check size={16} />Copied
+      {:else}
+        <Copy size={16} />Copy debug info
+      {/if}
+    </button>
+  </div>
 </Card>
 
 <Card title="Licences" icon={Scale}>
@@ -101,6 +219,21 @@
     border-radius: 4px;
     background: var(--surface-hover);
     font-size: 11px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  pre.debug {
+    margin: 0;
   }
 
   pre {
