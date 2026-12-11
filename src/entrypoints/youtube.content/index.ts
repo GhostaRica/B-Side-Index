@@ -41,15 +41,54 @@ function youtubeSite(): Site {
     return { title, artist };
   }
 
+  /**
+   * The uploader's own titles, by video id. YouTube translates the title on the page (and in the
+   * tab and media controls) into the browser's language; its oEmbed info keeps the original.
+   */
+  const originalTitles = new Map<string, string | null>();
+
+  function fetchOriginalTitle(videoId: string) {
+    originalTitles.set(videoId, null);
+    const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    const oembedUrl = `/oembed?format=json&url=${encodeURIComponent(videoUrl)}`;
+    fetch(oembedUrl, { credentials: "omit" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((info: { title?: string } | null) => {
+        if (info?.title) {
+          originalTitles.set(videoId, info.title);
+        }
+      })
+      .catch(() => {
+        // Without it, matching uses the title on the page
+      });
+  }
+
+  /** Empty until the oEmbed info has arrived; the checker looks again once it has. */
+  function readOriginalTitle() {
+    const videoId = new URLSearchParams(location.search).get("v");
+    if (!videoId) {
+      return "";
+    }
+    if (!originalTitles.has(videoId)) {
+      fetchOriginalTitle(videoId);
+    }
+    return originalTitles.get(videoId) ?? "";
+  }
+
   function readVideoTrack() {
     // On youtube.com the page itself is the most reliable for the current video
+    const originalTitle = readOriginalTitle();
     const pageTitle = document.title.replace(/^\(\d+\)\s*/, "").replace(/\s*-\s*YouTube$/, "");
-    const title = textOf("ytd-watch-metadata h1 yt-formatted-string") || textOf("h1.ytd-watch-metadata") || pageTitle;
+    const title =
+      textOf("ytd-watch-metadata h1 yt-formatted-string") || textOf("h1.ytd-watch-metadata") || pageTitle;
     const artist =
       textOf("ytd-watch-metadata #channel-name a") ||
       textOf("#owner #channel-name a") ||
       navigator.mediaSession?.metadata?.artist ||
       "";
+    if (originalTitle && originalTitle !== title) {
+      return { title, originalTitle, artist };
+    }
     return { title, artist };
   }
 
@@ -62,11 +101,13 @@ function youtubeSite(): Site {
       if (!isMusic && location.pathname !== "/watch") {
         return null;
       }
-      const { title, artist } = isMusic ? readMusicTrack() : readVideoTrack();
-      if (!title) {
+      const track: { title: string; originalTitle?: string; artist: string } = isMusic
+        ? readMusicTrack()
+        : readVideoTrack();
+      if (!track.title) {
         return null;
       }
-      return { title, artist, source: isMusic ? "youtubeMusic" : "youtube", duration: readDuration() };
+      return { ...track, source: isMusic ? "youtubeMusic" : "youtube", duration: readDuration() };
     },
   };
 }

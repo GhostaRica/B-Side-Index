@@ -137,7 +137,8 @@ export class LibraryChecker {
       return;
     }
 
-    const key = `${track.title}\u0000${track.artist}`;
+    // The original title counts too: it can update a moment after the shown one
+    const key = [track.title, track.originalTitle ?? "", track.artist].join("\u0000");
     if (key !== this.currentKey) {
       // Another song: stop showing the previous one's result straight away
       this.currentKey = key;

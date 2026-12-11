@@ -76,6 +76,22 @@ function fallbackQueries(interpretations: Interpretation[], used: string[]) {
   return [...longestWords, ...artists.slice(0, 3)];
 }
 
+/**
+ * Readings of the shown title and, if YouTube translated it, of the original too. The main
+ * reading of each goes first, so both get searched for.
+ */
+function readTitles(pageTrack: PageTrack): Interpretation[] {
+  const shown = parseTrack(pageTrack);
+  const original = pageTrack.originalTitle;
+  if (!original || original === pageTrack.title) {
+    return shown;
+  }
+  const untranslated = parseTrack({ ...pageTrack, title: original });
+  const [originalMain, ...originalRest] = untranslated;
+  const [shownMain, ...shownRest] = shown;
+  return [originalMain!, shownMain!, ...originalRest, ...shownRest];
+}
+
 function isBetter(candidate: Match, current: Match | null) {
   if (!current) {
     return true;
@@ -110,7 +126,7 @@ function scoreTrack(pageTrack: PageTrack, interpretations: Interpretation[], tra
 }
 
 export async function lookup(provider: Provider, pageTrack: PageTrack): Promise<LookupResult> {
-  const interpretations = parseTrack(pageTrack).map((interpretation) => ({
+  const interpretations = readTitles(pageTrack).map((interpretation) => ({
     ...interpretation,
     artists: withAliases(interpretation.artists),
   }));

@@ -4,7 +4,10 @@ export type TrackSource = "youtube" | "youtubeMusic" | "bandcamp";
 
 /** What a content script reads from the page. */
 export interface PageTrack {
+  /** The title as the page shows it, which YouTube may have translated. */
   title: string;
+  /** The uploader's own title, when the page shows a translation instead. */
+  originalTitle?: string;
   /** The channel on YouTube, the artist on YouTube Music and Bandcamp. */
   artist: string;
   source: TrackSource;
