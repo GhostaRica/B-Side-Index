@@ -10,6 +10,8 @@ interface BackgroundRequests {
   /** A small album cover as a data: URL. */
   cover: { request: { coverArt: string }; reply: { dataUrl: string | null } };
   openSettings: { request: object; reply: object };
+  /** The kanji dictionary was installed or removed. */
+  dictionaryChanged: { request: object; reply: object };
 }
 
 export type BackgroundRequestType = keyof BackgroundRequests;

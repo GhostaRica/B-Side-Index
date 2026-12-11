@@ -1,5 +1,17 @@
-/** Kana to Hepburn romaji, hangul to Revised Romanization (approximate). Kanji is left as it is. */
+/**
+ * Kana to Hepburn romaji, hangul to Revised Romanization (approximate). Kanji is left as it is,
+ * unless the optional dictionary is installed: then the background sets a kanji reader.
+ */
 import { collapseSpaces } from "./normalize";
+
+/** Replaces Japanese words with their katakana reading. */
+export type KanjiReader = (text: string) => string;
+
+let kanjiReader: KanjiReader | null = null;
+
+export function setKanjiReader(reader: KanjiReader | null) {
+  kanjiReader = reader;
+}
 
 const KANA: Record<string, string> = Object.fromEntries(
   (
@@ -184,8 +196,19 @@ export function loanwordVariants(text: string): string[] {
 
 /** A romanised copy of the text, or "" when there's no kana or hangul in it. */
 export function romanize(text: string | undefined) {
-  if (!text || !/[぀-ヿ가-힣]/.test(text)) {
+  if (!text) {
     return "";
   }
-  return hangulToRoman(kanaToRomaji(text));
+  let readable = text;
+  if (kanjiReader && /\p{Script=Han}/u.test(text)) {
+    try {
+      readable = kanjiReader(text);
+    } catch {
+      // Fall back to romanising only the kana
+    }
+  }
+  if (!/[぀-ヿ가-힣]/.test(readable)) {
+    return "";
+  }
+  return hangulToRoman(kanaToRomaji(readable));
 }

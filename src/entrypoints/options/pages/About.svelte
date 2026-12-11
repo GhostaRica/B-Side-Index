@@ -4,6 +4,8 @@
   import Info from "@lucide/svelte/icons/info";
   import Scale from "@lucide/svelte/icons/scale";
   import Card from "@/lib/components/Card.svelte";
+  import doublearrayLicence from "@/assets/licences/doublearray.txt?raw";
+  import kuromojiLicence from "@/assets/licences/kuromoji.txt?raw";
   import lucideLicence from "@/assets/licences/lucide.txt?raw";
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
 
@@ -19,6 +21,13 @@
       text: lucideLicence,
     },
     { name: "Svelte", url: "https://svelte.dev", licence: "MIT", note: "UI framework.", text: svelteLicence },
+    {
+      name: "kuromoji.js",
+      url: "https://github.com/takuyaa/kuromoji.js",
+      licence: "Apache-2.0",
+      note: "Reads kanji with the optional Japanese dictionary.",
+      text: kuromojiLicence,
+    },
   ];
 </script>
 
