@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { artistMatch, classify, durationMatch, titleScore } from "@/lib/matching/score";
-import type { Track } from "@/lib/providers/types";
+import { artistMatch, classify, durationMatch, titleScore } from "@/features/matching/services/compare";
+import type { Track } from "@/features/provider";
 
 function track(title: string, artists: string[], extra: Partial<Track> = {}): Track {
   return { id: "1", title, artists, ...extra };

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { setArtistAliases } from "@/lib/matching/aliases";
-import { lookup } from "@/lib/matching/lookup";
+import { setArtistAliases } from "@/features/matching/services/aliases";
+import { lookup } from "@/features/matching/services/lookup";
 import { fakeProvider, youtubeVideo, type LibraryTrack } from "../helpers/library";
 
 const LIBRARY: LibraryTrack[] = [
@@ -74,6 +74,7 @@ describe("lookup", () => {
     const video = youtubeVideo("YOASOBI - Racing into the Night", "Ayase / YOASOBI", {
       originalTitle: "YOASOBI「夜に駆ける」Official Music Video",
     });
+
     const result = await lookup(library, video);
     expect(bestMatch(result)).toEqual({ title: "夜に駆ける", artists: ["YOASOBI"], match: "found" });
   });
@@ -98,6 +99,7 @@ describe("known problems", () => {
       "Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV) [Theme for PUKEY GODDESS SHOT TRICK]",
       "Aiobahn",
     );
+
     const result = await lookup(library, video);
     expect(result.status).toBe("found");
   });

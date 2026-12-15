@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { alternativeTitles, parseTrack } from "@/lib/matching/parse";
+import { alternativeTitles, parseTrack } from "@/features/matching/services/parse";
 import { youtubeVideo } from "../helpers/library";
 
 /** The most likely reading: the title and artists the lookup tries first. */

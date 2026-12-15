@@ -8,7 +8,7 @@ import {
   stripNoise,
   stripVersion,
   wordOverlap,
-} from "@/lib/matching/normalize";
+} from "@/features/matching/services/text";
 
 describe("normalize", () => {
   test("lowercases and removes Latin accents and punctuation", () => {
