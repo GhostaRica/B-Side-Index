@@ -37,3 +37,12 @@ export interface ConfigDefinition {
   /** The only values a string may have. */
   options?: string[];
 }
+
+/** What `browser.storage.onChanged` passes: the new value of every changed key. */
+export type StorageChanges = Record<string, { newValue?: unknown }>;
+
+/** A callback registered with `ConfigService.onChange`. */
+export interface ChangeListener {
+  prefix: string;
+  callback: () => void;
+}

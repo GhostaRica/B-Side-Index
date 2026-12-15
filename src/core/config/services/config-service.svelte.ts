@@ -7,20 +7,15 @@
  */
 import { browser } from "wxt/browser";
 import { CONFIG } from "../config.schema";
-import type { ConfigDefinition, ConfigKey, ConfigValues } from "../types/config.types";
+import type { ChangeListener, ConfigDefinition, ConfigKey, ConfigValues, StorageChanges } from "../types/config.types";
 
 const CONFIG_KEYS = Object.keys(CONFIG) as ConfigKey[];
 
-type StorageChanges = Record<string, { newValue?: unknown }>;
-
-interface ChangeListener {
-  prefix: string;
-  callback: () => void;
-}
+const DEFAULT_VALUES = defaultValues();
 
 export class ConfigService {
   /** Reactive and always current: the defaults until `start` has read the storage. */
-  values = $state<ConfigValues>(defaultValues());
+  values = $state<ConfigValues>({ ...DEFAULT_VALUES });
 
   private changeListeners: ChangeListener[] = [];
   private storageListener: ((changes: StorageChanges, areaName: string) => void) | null = null;
@@ -95,16 +90,31 @@ export class ConfigService {
 
   /** The stored value, or the default when it's missing or doesn't fit. */
   private setValue(key: ConfigKey, stored: unknown) {
-    const definition = CONFIG[key];
-    const value = isValid(definition, stored) ? stored : definition.default;
+    const value = isValid(CONFIG[key], stored) ? stored : DEFAULT_VALUES[key];
     Object.assign(this.values, { [key]: value });
   }
 }
 
+/** The schema defaults, with config.local.json on top during `npm run dev`. */
 function defaultValues(): ConfigValues {
   const values: Record<string, unknown> = {};
   for (const key of CONFIG_KEYS) {
     values[key] = CONFIG[key].default;
+  }
+
+  const localConfig = import.meta.env.LOCAL_CONFIG ?? {};
+  for (const [key, value] of Object.entries(localConfig)) {
+    if (!(key in CONFIG)) {
+      console.warn(`config.local.json: unknown key "${key}"`);
+      continue;
+    }
+
+    if (!isValid(CONFIG[key as ConfigKey], value)) {
+      console.warn(`config.local.json: "${key}" doesn't fit its type, so the default is used`);
+      continue;
+    }
+
+    values[key] = value;
   }
 
   return values as unknown as ConfigValues;

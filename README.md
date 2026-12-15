@@ -17,6 +17,21 @@ npm test                  # run the tests in tests/
 npm run icons             # redraw src/public/icon/*.png from src/assets/icon/*.svg (needs rsvg-convert)
 ```
 
+### Local config
+
+To start the dev browser with the extension's settings already filled in, put them in `config.local.json` in the project folder (git ignores it), with the keys from `src/core/config/config.schema.ts`:
+
+```json
+{
+  "server.connection.provider": "subsonic",
+  "server.subsonic.url": "https://music.example.com",
+  "server.subsonic.username": "me",
+  "server.subsonic.password": "secret"
+}
+```
+
+These values replace the defaults, and the dev build may reach the server without asking for permission. What you save on the options page still wins. Only the dev server reads the file: `npm run build` and `npm run zip` never contain it. Restart `npm run dev` after changing it.
+
 ## Licence
 
 Copyright (C) 2026 Roland Moons
