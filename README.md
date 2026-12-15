@@ -13,6 +13,7 @@ npm run build:firefox     # → .output/firefox-mv3/
 npm run zip               # store-ready zips
 npm run zip:firefox
 npm run check             # type-check the TypeScript and Svelte code
+npm test                  # run the tests in tests/
 npm run icons             # redraw src/public/icon/*.png from src/assets/icon/*.svg (needs rsvg-convert)
 ```
 

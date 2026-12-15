@@ -14,6 +14,7 @@
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
     "check": "wxt prepare && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
     "icons": "for s in 32 48 128; do rsvg-convert -w $s -h $s src/assets/icon/icon.svg -o src/public/icon/$s.png; done && rsvg-convert -w 16 -h 16 src/assets/icon/icon-16.svg -o src/public/icon/16.png",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -34,6 +35,7 @@
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
     "wxt": "^0.21.5"
   },
   "dependencies": {

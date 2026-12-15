@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, test } from "vitest";
+import { setArtistAliases } from "@/lib/matching/aliases";
+import { lookup } from "@/lib/matching/lookup";
+import { fakeProvider, youtubeVideo, type LibraryTrack } from "../helpers/library";
+
+const LIBRARY: LibraryTrack[] = [
+  { title: "Song", artists: ["Singer"], album: "Album", duration: 200 },
+  { title: "Song (Live)", artists: ["Singer"], album: "Live Album", duration: 260 },
+  { title: "Song", artists: ["Other Band"], album: "Covers", duration: 180 },
+  { title: "夜に駆ける", artists: ["YOASOBI"], album: "THE BOOK", duration: 261 },
+  // The two songs from the GitHub issues, with the tags of the files in the library
+  { title: "DEMON'S SHOT (feat. DEMONDICE)", artists: ["Aiobahn +81"], album: "DEMON'S SHOT (feat. DEMONDICE)" },
+  { title: "午夜钟敲十三下", artists: ["塞壬唱片-MSR"], album: "午夜钟敲十三下" },
+];
+
+const library = fakeProvider(LIBRARY);
+
+function bestMatch(result: Awaited<ReturnType<typeof lookup>>) {
+  const best = result.matches[0];
+  return best && { title: best.title, artists: best.artists, match: best.match };
+}
+
+afterEach(() => {
+  setArtistAliases([]);
+});
+
+describe("lookup", () => {
+  test("found: same title and artist", async () => {
+    const result = await lookup(library, youtubeVideo("Singer - Song (Official Video)", "SingerVEVO"));
+    expect(result.status).toBe("found");
+    expect(bestMatch(result)).toEqual({ title: "Song", artists: ["Singer"], match: "found" });
+  });
+
+  test("found: same title and length, from an unrelated channel", async () => {
+    const result = await lookup(library, youtubeVideo("Song", "Random Uploads", { duration: 201 }));
+    expect(bestMatch(result)).toEqual({ title: "Song", artists: ["Singer"], match: "found" });
+  });
+
+  test("maybe: another version by the same artist", async () => {
+    const result = await lookup(library, youtubeVideo("Singer - Song (Acoustic)", "Singer"));
+    expect(result.status).toBe("maybe");
+    const live = result.matches.find((match) => match.title === "Song (Live)");
+    expect(live?.match).toBe("maybe");
+  });
+
+  test("similar: same title by another artist", async () => {
+    const result = await lookup(library, youtubeVideo("Nobody - Song", "Nobody"));
+    expect(result.status).toBe("similar");
+  });
+
+  test("none: not in the library", async () => {
+    const result = await lookup(library, youtubeVideo("Singer - Unknown Track", "Singer"));
+    expect(result.status).toBe("none");
+    expect(result.matches).toEqual([]);
+  });
+
+  test("searches the title first, then 'artist title'", async () => {
+    const result = await lookup(library, youtubeVideo("Nobody - Unknown Track", "Nobody"));
+    expect(result.queries.slice(0, 2)).toEqual(["Unknown Track", "Nobody"]);
+    expect(result.queries).toContain("Nobody Unknown Track");
+  });
+
+  test("without a match, falls back to single words and the artist", async () => {
+    const result = await lookup(library, youtubeVideo("Nobody - Unknown Track", "Nobody"));
+    expect(result.queries).toEqual(expect.arrayContaining(["Unknown", "Track"]));
+  });
+
+  test("stops searching once a song is found", async () => {
+    const result = await lookup(library, youtubeVideo("Singer - Song", "Singer"));
+    expect(result.queries).toEqual(["Song", "Singer", "Singer - Song", "Singer Song"]);
+  });
+
+  test("uses the untranslated title when YouTube translated it", async () => {
+    const video = youtubeVideo("YOASOBI - Racing into the Night", "Ayase / YOASOBI", {
+      originalTitle: "YOASOBI「夜に駆ける」Official Music Video",
+    });
+    const result = await lookup(library, video);
+    expect(bestMatch(result)).toEqual({ title: "夜に駆ける", artists: ["YOASOBI"], match: "found" });
+  });
+
+  test("artist aliases from the settings count", async () => {
+    setArtistAliases([{ name: "Singer", aliases: ["Stage Name"] }]);
+    const result = await lookup(library, youtubeVideo("Song", "Stage Name - Topic"));
+    expect(bestMatch(result)).toEqual({ title: "Song", artists: ["Singer"], match: "found" });
+  });
+
+  test("the result shows the artists as the page has them, not the aliases", async () => {
+    setArtistAliases([{ name: "Singer", aliases: ["Stage Name"] }]);
+    const result = await lookup(library, youtubeVideo("Song", "Stage Name - Topic"));
+    expect(result.interpretation.artists).toEqual(["Stage Name"]);
+  });
+});
+
+describe("known problems", () => {
+  // https://github.com/GhostaRica/B-Side-Index/issues/1
+  test.fails("finds a song with a 'feat.' credit in the middle of the video title", async () => {
+    const video = youtubeVideo(
+      "Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV) [Theme for PUKEY GODDESS SHOT TRICK]",
+      "Aiobahn",
+    );
+    const result = await lookup(library, video);
+    expect(result.status).toBe("found");
+  });
+
+  // https://github.com/GhostaRica/B-Side-Index/issues/2
+  test.fails("finds a simplified Chinese title from a traditional Chinese video", async () => {
+    const result = await lookup(library, youtubeVideo("午夜鐘敲十三下", "塞壬唱片-MSR - Onderwerp"));
+    expect(result.status).toBe("found");
+  });
+});
