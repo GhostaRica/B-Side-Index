@@ -17,6 +17,10 @@ npm test                  # run the tests in tests/
 npm run icons             # redraw src/public/icon/*.png from src/assets/icon/*.svg (needs rsvg-convert)
 ```
 
+### Dev browser
+
+`npm run dev` opens a browser of its own (set up in `web-ext.config.ts`), with a profile kept in `~/.cache/b-side-index/` between runs: log in to YouTube once and it stays logged in, separate from your own browser. Delete that folder for a fresh dev browser.
+
 ### Local config
 
 To start the dev browser with the extension's settings already filled in, put them in `config.local.json` in the project folder (git ignores it), with the keys from `src/core/config/config.schema.ts`:

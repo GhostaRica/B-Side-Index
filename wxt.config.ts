@@ -44,6 +44,9 @@ export default defineConfig({
   publicDir: "src/public",
   modules: ["@wxt-dev/module-svelte"],
   manifestVersion: 3,
+  // Always the same port: the dev profile keeps the extension between runs, and Firefox only
+  // allows scripts from the port it saw first. A second dev server now fails instead of moving on.
+  dev: { server: { port: 3000, strictPort: true } },
   // `npm run dev` only: build and zip never read the local config
   vite: ({ command }) => {
     const localConfig = command === "serve" ? readLocalConfig() : null;
