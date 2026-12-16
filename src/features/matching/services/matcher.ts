@@ -149,7 +149,8 @@ export class Matcher {
   private scoreTrack(state: LookupState, track: Track): TrackScore | null {
     let best: TrackScore | null = null;
     for (const interpretation of state.interpretations) {
-      const title = this.comparer.titleScore(interpretation.spellings, track.title);
+      const plainTitle = this.comparer.titleScore(interpretation.spellings, track.title);
+      const title = this.comparer.coverTitleScore(plainTitle, interpretation.cover, track);
       const artist = this.comparer.artistMatch(interpretation.artists, track);
       const duration = this.comparer.durationMatch(state.pageTrack.duration, track);
       let match = this.comparer.classify(title, artist, duration);

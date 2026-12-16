@@ -41,6 +41,13 @@ export interface Interpretation {
   artists: string[];
   /** The most likely reading. */
   primary: boolean;
+  /** Set when the page says it's a cover: "Song - Artist | Cover by Singer". */
+  cover: CoverCredit | null;
+}
+
+export interface CoverCredit {
+  /** Who sings the cover, when the page says. */
+  artist: string | null;
 }
 
 export type MatchKind = "found" | "maybe" | "similar" | "weak";

@@ -83,6 +83,10 @@ describe("YouTube titles", () => {
     expect(allTitles("すき～", "Singer")).toEqual(["すき～"]);
   });
 
+  test("'Song | Official Video' leaves only the song title", () => {
+    expect(mainReading("Song | Official Video", "Artist").title).toBe("Song");
+  });
+
   test("the same artist from title and channel is listed once", () => {
     expect(mainReading("Artist - Song", "artist").artists).toEqual(["Artist"]);
   });
@@ -148,13 +152,27 @@ describe("credits", () => {
   });
 });
 
+describe("covers", () => {
+  test("a 'Cover by' part isn't a title, and its singer is an artist", () => {
+    const readings = parser.parse(youtubeVideo("GUTS - KIRA | Cover by @Yoclesh", "Yoclesh"));
+    expect(readings.map((reading) => reading.title)).not.toContain("Cover by @Yoclesh");
+    expect(readings[0]!.artists).toContain("Yoclesh");
+    expect(readings[0]!.cover).toEqual({ artist: "Yoclesh" });
+  });
+
+  test("'Singer cover' after the title marks a cover too", () => {
+    const [main] = parser.parse(youtubeVideo("Song / Singer cover", "Channel"));
+    expect(main).toEqual(expect.objectContaining({ title: "Song", cover: { artist: "Singer" } }));
+  });
+
+  test("a video without a cover credit isn't a cover", () => {
+    expect(parser.parse(youtubeVideo("Artist - Song", "Artist"))[0]!.cover).toBeNull();
+  });
+});
+
 describe("known problems", () => {
   // https://github.com/GhostaRica/B-Side-Index/issues/2: YouTube translates "Topic"
   test.fails("a translated '- Topic' suffix counts as a Topic channel", () => {
     expect(mainReading("午夜鐘敲十三下", "塞壬唱片-MSR - Onderwerp").artists).toEqual(["塞壬唱片-MSR"]);
-  });
-
-  test.fails("'Song | Official Video' leaves only the song title", () => {
-    expect(mainReading("Song | Official Video", "Artist").title).toBe("Song");
   });
 });

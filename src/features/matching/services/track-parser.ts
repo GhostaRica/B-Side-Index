@@ -1,6 +1,6 @@
 /** Turns what YouTube and Bandcamp show (title, channel or artist) into possible title + artist readings. */
 import type { PageTrack } from "@/features/sites";
-import type { Interpretation } from "../types/matching.types";
+import type { CoverCredit, Interpretation } from "../types/matching.types";
 import type { SpellingService } from "./spelling-service";
 import {
   BRACKET_PATTERN,
@@ -64,6 +64,16 @@ function subtitleParts(text: string) {
   return pieces.length >= 2 ? pieces : [];
 }
 
+/** "Cover by @Singer", "Covered by Singer", "Singer cover", "歌ってみた": a part that only credits a cover. */
+function coverCredit(part: string): CoverCredit | null {
+  const byName = part.match(/^(?:cover(?:ed)?|歌ってみた)\s+by\s+@?(.+)$/i) ?? part.match(/^@?(.+?)\s+cover$/i);
+  if (byName?.[1]) {
+    return { artist: byName[1].trim() };
+  }
+
+  return /^(?:cover|歌ってみた)$/i.test(part) ? { artist: null } : null;
+}
+
 export class TrackParser {
   private spellings: SpellingService;
 
@@ -104,7 +114,7 @@ export class TrackParser {
       }
     }
 
-    return { title, spellings: this.spellings.titleSpellings(title), artists: unique, primary };
+    return { title, spellings: this.spellings.titleSpellings(title), artists: unique, primary, cover: null };
   }
 
   /** "Artist - Title (Official Video)", "Title / Singer", "Artist「Title」", ... */
@@ -126,10 +136,22 @@ export class TrackParser {
 
     const interpretations: Interpretation[] = [];
 
-    const allParts = lines.flatMap(splitTopLevel);
+    // A cover credit isn't a title, but its singer is one of the artists
+    const cover = lines.flatMap(splitTopLevel).map(coverCredit).find(Boolean) ?? null;
+    const allParts = lines.flatMap(splitTopLevel).flatMap((part) => {
+      const credit = coverCredit(part);
+      if (!credit) {
+        return [part];
+      }
+
+      return credit.artist ? [credit.artist] : [];
+    });
+
     for (const line of lines) {
-      // Drop parts that are only noise ("Song | Official Video")
-      const parts = splitTopLevel(line).filter((part) => !(NOISE_PATTERN.test(part) && part.split(" ").length <= 4));
+      // Drop parts that are only noise ("Song | Official Video") or a cover credit
+      const parts = splitTopLevel(line).filter(
+        (part) => !(NOISE_PATTERN.test(part) && part.split(" ").length <= 4) && !coverCredit(part),
+      );
       if (parts.length >= 2) {
         // Usually "Artist - Title"; "Title / Singer", common in J-pop and K-pop, puts the title first
         const separator = SEPARATOR_PATTERN.exec(line)?.[0].trim();
@@ -147,9 +169,16 @@ export class TrackParser {
           this.addWithSubtitles(interpretations, part, [...others, channel], primary);
         }
       } else {
-        const quoted = quotedTitle(line);
+        // A cover credit or noise split off ("Song / Singer cover"): the part left is the title
+        const titlePart = parts[0] ?? line;
+        const others = parts.length ? allParts.filter((other) => other !== titlePart) : [];
+        const quoted = quotedTitle(titlePart);
         if (quoted) {
-          this.addWithSubtitles(interpretations, quoted.title, [...quoted.around, channel]);
+          this.addWithSubtitles(interpretations, quoted.title, [...quoted.around, ...others, channel]);
+        }
+
+        if (titlePart !== line) {
+          this.addWithSubtitles(interpretations, titlePart, [...others, channel]);
         }
       }
     }
@@ -166,6 +195,10 @@ export class TrackParser {
     // Split readings first, the whole lines last as a fallback
     function isWholeLine(item: Interpretation) {
       return lines.includes(item.title) ? 1 : 0;
+    }
+
+    for (const interpretation of interpretations) {
+      interpretation.cover = cover;
     }
 
     return interpretations.sort((first, second) => isWholeLine(first) - isWholeLine(second));

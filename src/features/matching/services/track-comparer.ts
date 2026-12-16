@@ -1,9 +1,10 @@
 /** Compares a parsed page track with a library track. */
 import type { Track } from "@/features/provider";
-import type { MatchKind } from "../types/matching.types";
+import type { CoverCredit, MatchKind } from "../types/matching.types";
 import type { SpellingService } from "./spelling-service";
 import {
   BRACKET_PATTERN,
+  bracketContents,
   FEATURING_PATTERN,
   looseKey,
   normalize,
@@ -33,6 +34,11 @@ function compareTitles(pageTitle: string, libraryTitle: string) {
   }
 
   return 0.8 * wordOverlap(pageBare, libraryBare);
+}
+
+/** "Song (Singer cover)", "Song [歌ってみた]": the library file is itself a cover. */
+function isCoverTitle(title: string) {
+  return bracketContents(title).some((inner) => /\bcover(?:ed)?\b|歌ってみた/i.test(inner));
 }
 
 function artistKey(name: string) {
@@ -68,6 +74,23 @@ export class TrackComparer {
    */
   isAlbumName(pageSpellings: string[], track: Track) {
     return !!track.album && this.titleScore(pageSpellings, track.album) === 1;
+  }
+
+  /**
+   * A cover on the page is another version of the library's original: at most 0.85. A cover in
+   * the library by the same singer is the same recording: 1.
+   */
+  coverTitleScore(title: number, cover: CoverCredit | null, track: Track) {
+    if (!cover) {
+      return title;
+    }
+
+    if (!isCoverTitle(track.title)) {
+      return Math.min(title, 0.85);
+    }
+
+    const sameSinger = cover.artist !== null && this.artistMatch([cover.artist], track) === 1;
+    return sameSinger && title >= 0.85 ? 1 : title;
   }
 
   /** Every way to write the names: split on "&", "feat." etc., and in other spellings. */

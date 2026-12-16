@@ -17,7 +17,7 @@ describe("backgroundMessages", () => {
   test("the handler's answer comes back to the sender", async () => {
     const result: LookupResult = {
       status: "none",
-      interpretation: { title: "Song", spellings: ["Song"], artists: [], primary: true },
+      interpretation: { title: "Song", spellings: ["Song"], artists: [], primary: true, cover: null },
       queries: [],
       matches: [],
     };

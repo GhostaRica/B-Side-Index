@@ -182,8 +182,24 @@ describe("other spellings", () => {
   });
 });
 
+describe("covers", () => {
+  // The tags of the file in the library: KIRA's own recording
+  const kira = fakeProvider([{ title: "GUTS", artists: ["Kira"], album: "GUTS", duration: 196 }]);
+
+  test("someone's cover of a song in the library is a maybe, not found", async () => {
+    const result = await matcher.lookup(kira, youtubeVideo("GUTS - KIRA | Cover by @Yoclesh", "Yoclesh"));
+    expect(bestMatch(result)).toEqual({ title: "GUTS", artists: ["Kira"], match: "maybe" });
+  });
+
+  test("another singer's cover in the library isn't found for this one", async () => {
+    const otherCover = fakeProvider([{ title: "GUTS (Someone cover)", artists: ["Someone"] }]);
+    const result = await matcher.lookup(otherCover, youtubeVideo("GUTS - KIRA | Cover by @Yoclesh", "Yoclesh"));
+    expect(result.status).not.toBe("found");
+  });
+});
+
 describe("subtitles", () => {
-  test("finds a song tagged by only one of its two names", async () => {
+  test("finds a cover tagged by only one of the song's two names", async () => {
     // The tags of the file in the library
     const marine = fakeProvider([
       {
@@ -199,7 +215,7 @@ describe("subtitles", () => {
     expect(bestMatch(result)).toEqual({
       title: "Stay with me (宝鐘マリン cover)",
       artists: ["Houshou Marine"],
-      match: "maybe",
+      match: "found",
     });
   });
 });
