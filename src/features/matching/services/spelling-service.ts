@@ -8,12 +8,13 @@ import { HangulSpellings } from "../spellings/hangul-spellings";
 import { KanaSpellings } from "../spellings/kana-spellings";
 import { KanjiSpellings } from "../spellings/kanji-spellings";
 import { LoanwordSpellings } from "../spellings/loanword-spellings";
-import type { KanjiReader, SpellingKind } from "../types/matching.types";
+import type { SpellingKind } from "../types/matching.types";
 import { bracketContents, NOISE_PATTERN, removeBrackets, stripNoise, VERSION_PATTERN } from "./text";
 
 export class SpellingService {
   private kana = new KanaSpellings();
-  private kanji = new KanjiSpellings(this.kana);
+  /** Loads the kanji dictionary: the matcher asks it to before each lookup. */
+  readonly kanji = new KanjiSpellings(this.kana);
   private kinds: SpellingKind[] = [
     this.kana,
     this.kanji,
@@ -21,11 +22,6 @@ export class SpellingService {
     new HangulSpellings(),
     new ChineseSpellings(),
   ];
-
-  /** Null when the kanji dictionary isn't installed: kanji then gets no romaji. */
-  setKanjiReader(reader: KanjiReader | null) {
-    this.kanji.kanjiReader = reader;
-  }
 
   /** Every other spelling, from each kind that has one for the text: "時間" -> ["jikan", "时间"]. */
   find(text: string) {

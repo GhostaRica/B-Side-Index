@@ -5,7 +5,7 @@
 import { browser, type Browser } from "wxt/browser";
 import type { ConfigService } from "@/core/config";
 import { errorMessage, type BackgroundMessage, type Failure, type Reply } from "@/core/messages";
-import { loadKanjiReader, Matcher, type LookupResult } from "@/features/matching";
+import { Matcher, type LookupResult } from "@/features/matching";
 import { CoverCache, ProviderError, Providers, type Provider } from "@/features/provider";
 import type { PageTrack } from "@/features/sites";
 import type { CachedLookup, ToolbarBadge } from "../types/library.types";
@@ -30,8 +30,6 @@ export class LibraryService {
   private provider: Provider | null = null;
   /** Resolves once the config has been read. */
   private configReady: Promise<void> = Promise.resolve();
-  /** Loads the kanji dictionary, if installed, once before the first lookup. */
-  private kanjiReaderLoading: Promise<void> | null = null;
 
   constructor(config: ConfigService) {
     this.config = config;
@@ -109,8 +107,7 @@ export class LibraryService {
 
       case "dictionaryChanged": {
         // Load it again before the next lookup; earlier results were matched without it
-        this.matcher.setKanjiReader(null);
-        this.kanjiReaderLoading = null;
+        this.matcher.reloadKanjiDictionary();
         this.lookupCache.clear();
         return { ok: true };
       }
@@ -120,16 +117,6 @@ export class LibraryService {
   private getProvider() {
     this.provider ??= Providers.create(this.config.values);
     return this.provider;
-  }
-
-  private ensureKanjiReader() {
-    this.kanjiReaderLoading ??= loadKanjiReader()
-      .then((reader) => this.matcher.setKanjiReader(reader))
-      .catch((error: unknown) => {
-        console.warn("The kanji dictionary couldn't be loaded; matching continues without it", error);
-        this.matcher.setKanjiReader(null);
-      });
-    return this.kanjiReaderLoading;
   }
 
   private async cachedLookup(track: PageTrack): Promise<LookupResult> {
@@ -146,7 +133,6 @@ export class LibraryService {
       return cached.result;
     }
 
-    await this.ensureKanjiReader();
     const result = await this.matcher.lookup(this.getProvider(), track);
     this.lookupCache.set(key, { time: Date.now(), result });
     return result;

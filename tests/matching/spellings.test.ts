@@ -23,7 +23,7 @@ describe("find", () => {
 
   test("kanji is read once the dictionary is loaded; the kana-only spelling stays", () => {
     const withReader = new SpellingService();
-    withReader.setKanjiReader((text) => text.replace("夜に駆ける", "ヨル ニ カケル"));
+    withReader.kanji.useReader((text) => text.replace("夜に駆ける", "ヨル ニ カケル"));
     expect(withReader.find("夜に駆ける")).toEqual(["夜 ni 駆 keru", "yoru ni kakeru"]);
   });
 
@@ -46,7 +46,7 @@ describe("find", () => {
 
   test("Han-only text gets the spellings of both Japanese and Chinese", () => {
     const withReader = new SpellingService();
-    withReader.setKanjiReader((text) => text.replace("東京", "トウキョウ"));
+    withReader.kanji.useReader((text) => text.replace("東京", "トウキョウ"));
     expect(withReader.find("東京")).toEqual(["toukyou", "东京"]);
   });
 });

@@ -8,7 +8,6 @@ import type { PageTrack } from "@/features/sites";
 import type {
   ArtistAlias,
   Interpretation,
-  KanjiReader,
   LibrarySearch,
   LookupResult,
   LookupState,
@@ -88,9 +87,9 @@ export class Matcher {
     this.aliases.set(entries);
   }
 
-  /** Null when the kanji dictionary isn't installed: kanji then gets no romaji. */
-  setKanjiReader(reader: KanjiReader | null) {
-    this.spellings.setKanjiReader(reader);
+  /** After the kanji dictionary was installed or removed: the next lookup reads it again. */
+  reloadKanjiDictionary() {
+    this.spellings.kanji.unload();
   }
 
   /** For servers without fuzzy search: distinctive single words, then artist names. */
@@ -194,6 +193,9 @@ export class Matcher {
   }
 
   async lookup(provider: LibrarySearch, pageTrack: PageTrack): Promise<LookupResult> {
+    // Only the first lookup waits for it; without the dictionary this resolves straight away
+    await this.spellings.kanji.load();
+
     const detected = this.readTitles(pageTrack);
     // Aliases count for matching, but the result shows the artists as the page has them
     const interpretations = detected.map((interpretation) => ({

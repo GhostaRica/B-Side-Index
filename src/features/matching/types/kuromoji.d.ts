@@ -1,4 +1,4 @@
-/** kuromoji ships no types. Only the parts reader.ts uses. */
+/** kuromoji ships no types. Only the parts kanji-spellings.ts uses. */
 declare module "kuromoji/src/dict/DynamicDictionaries" {
   export default class DynamicDictionaries {
     loadTrie(base: Int32Array, check: Int32Array): this;
