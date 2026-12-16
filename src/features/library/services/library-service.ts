@@ -17,6 +17,7 @@ const TOOLBAR_BADGES: Record<string, ToolbarBadge> = {
   found: { text: "✓", color: "#2e7d32" },
   maybe: { text: "?", color: "#a07800" },
   similar: { text: "~", color: "#6d4c41" },
+  weak: { text: "…", color: "#546e7a" },
   none: { text: "✗", color: "#c62828" },
   error: { text: "!", color: "#616161" },
 };

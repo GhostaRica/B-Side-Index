@@ -173,6 +173,10 @@
       color: var(--similar-text);
     }
 
+    &.weak {
+      color: var(--weak-text);
+    }
+
     &.none,
     &.error {
       color: var(--error);

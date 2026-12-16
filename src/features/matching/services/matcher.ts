@@ -230,8 +230,7 @@ export class Matcher {
     });
 
     const top = ranked.slice(0, MAX_MATCHES);
-    const best = top[0]?.match;
-    const status = best === "found" || best === "maybe" || best === "similar" ? best : "none";
+    const status = top[0]?.match ?? "none";
     // The parser always returns at least one interpretation
     return { status, interpretation: detected[0]!, queries, matches: top };
   }

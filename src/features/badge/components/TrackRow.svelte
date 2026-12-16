@@ -94,7 +94,8 @@
 
     &.found,
     &.maybe,
-    &.similar {
+    &.similar,
+    &.weak {
       color: var(--on-status);
     }
 
@@ -108,6 +109,10 @@
 
     &.similar {
       background: var(--similar);
+    }
+
+    &.weak {
+      background: var(--weak);
     }
   }
 </style>

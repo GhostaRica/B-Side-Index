@@ -49,6 +49,12 @@ describe("lookup", () => {
     expect(result.status).toBe("similar");
   });
 
+  test("weak: only loosely matching songs, still listed to check", async () => {
+    const result = await matcher.lookup(library, youtubeVideo("Singer - Song Two", "Singer"));
+    expect(result.status).toBe("weak");
+    expect(result.matches.length).toBeGreaterThan(0);
+  });
+
   test("none: not in the library", async () => {
     const result = await matcher.lookup(library, youtubeVideo("Singer - Unknown Track", "Singer"));
     expect(result.status).toBe("none");

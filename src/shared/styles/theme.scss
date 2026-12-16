@@ -28,6 +28,7 @@
   --error: #ef5350;
   --maybe-text: #ffca28;
   --similar-text: #bcaaa4;
+  --weak-text: #90a4ae;
 }
 
 @mixin light-colors {
@@ -54,6 +55,7 @@
   --error: #c62828;
   --maybe-text: #8a6500;
   --similar-text: #6d4c41;
+  --weak-text: #546e7a;
 }
 
 :root,
@@ -71,6 +73,7 @@
   --found: #2e7d32;
   --maybe: #a07800;
   --similar: #6d4c41;
+  --weak: #546e7a;
   --none: #c62828;
 }
 

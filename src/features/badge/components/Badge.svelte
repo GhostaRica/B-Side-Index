@@ -186,6 +186,10 @@
       background: var(--similar);
     }
 
+    &.weak {
+      background: var(--weak);
+    }
+
     &.none {
       background: var(--none);
     }

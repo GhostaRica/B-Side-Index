@@ -52,7 +52,8 @@ export interface MatchedTrack extends Track {
   durationMatch: boolean;
 }
 
-export type LookupStatus = "found" | "maybe" | "similar" | "none";
+/** The best match's kind, or "none" without any match. */
+export type LookupStatus = MatchKind | "none";
 
 export interface LookupResult {
   status: LookupStatus;
