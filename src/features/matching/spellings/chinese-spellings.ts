@@ -2,7 +2,7 @@
  * Chinese: the simplified and the traditional form of a title. Converts character by character,
  * which is enough for matching: both titles are compared in simplified form.
  */
-import type { LanguageSpellings } from "../types/matching.types";
+import type { SpellingKind } from "../types/matching.types";
 import { SIMPLIFIED_TO_TRADITIONAL, TRADITIONAL_TO_SIMPLIFIED } from "./chinese-characters";
 
 /** "萬万與与" -> 萬 → 万, 與 → 与 */
@@ -26,11 +26,11 @@ function convert(text: string, map: Map<string, string>) {
   return converted;
 }
 
-export class ChineseSpellings implements LanguageSpellings {
+export class ChineseSpellings implements SpellingKind {
   private toSimplified = readPairs(TRADITIONAL_TO_SIMPLIFIED);
   private toTraditional = readPairs(SIMPLIFIED_TO_TRADITIONAL);
 
-  /** Han characters, which could also be Japanese kanji: then both languages add their spellings. */
+  /** Han characters, which could also be Japanese kanji: then the kanji spellings are added too. */
   detects(text: string) {
     return /\p{Script=Han}/u.test(text);
   }

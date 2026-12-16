@@ -1,9 +1,6 @@
-/**
- * Japanese: kana to Hepburn romaji, and English guesses for katakana loanwords. Kanji is left as
- * it is, unless the optional dictionary is installed: then the kanji reader turns it into kana first.
- */
+/** Japanese kana to Hepburn romaji. Anything else, kanji included, is left as it is. */
 import { collapseSpaces } from "../services/text";
-import type { KanjiReader, LanguageSpellings } from "../types/matching.types";
+import type { SpellingKind } from "../types/matching.types";
 
 const KANA: Record<string, string> = Object.fromEntries(
   (
@@ -118,98 +115,18 @@ function kanaToRomaji(input: string, { longVowels = false } = {}) {
   return collapseSpaces(output);
 }
 
-/**
- * English spellings a katakana loanword may stand for: "ストーリー" -> "stoory", which compares equal to "story".
- * Only guesses, so they're compared exactly and never fuzzily.
- */
-function loanwordGuesses(word: string): string[] {
-  // Only words that look like loanwords: a long vowel mark or small vowel kana (ドゥ, ファ, ティ)
-  if (!/[ーァィゥェォ]/.test(word)) {
-    return [];
-  }
-
-  const romaji = kanaToRomaji(word, { longVowels: true });
-  if (!/^[a-z]+$/.test(romaji)) {
-    return [];
-  }
-
-  const withEnglishVowels = romaji
-    .replace(/aa$/, "er") // マー -> mer
-    .replace(/aa/g, "ar") // マーケット -> market
-    .replace(/uu/g, "oo") // ドゥー -> doo
-    .replace(/ii$/, "y") // ストーリー -> story
-    .replace(/ii/g, "ee");
-  // Without the vowels Japanese adds between consonants
-  const withoutAddedVowels = withEnglishVowels
-    .replace(/(?<=[bcdfgkmpstvz])u(?=[bcdfgkmpqrstvwxz]|$)/g, "") // スト -> st
-    .replace(/(?<=[td])o(?=[bcdfgklmnpqrstvwxz]|$)/g, ""); // ドラ -> dr
-  const guesses = new Set([withEnglishVowels, withoutAddedVowels]);
-  return [...guesses].filter((guess) => guess !== romaji && guess.length >= 3);
-}
-
-/** The text with each katakana word replaced by an English guess: one variant per guess. */
-function loanwordVariants(text: string): string[] {
-  if (!text || !/[ァ-ヶ]/.test(text)) {
-    return [];
-  }
-
-  const variants = new Set<string>();
-  for (const guessIndex of [0, 1]) {
-    let changed = false;
-    const variant = text.replace(/[ァ-ヶー]+/g, (word) => {
-      const guesses = loanwordGuesses(word);
-      if (!guesses.length) {
-        return word;
-      }
-
-      changed = true;
-      return ` ${guesses[Math.min(guessIndex, guesses.length - 1)]} `;
-    });
-
-    if (changed) {
-      variants.add(collapseSpaces(variant));
-    }
-  }
-
-  return [...variants];
-}
-
-export class JapaneseSpellings implements LanguageSpellings {
-  /** Set once the kanji dictionary has loaded; without it kanji stays as it is. */
-  kanjiReader: KanjiReader | null = null;
-
-  /** Kana, or kanji, which could also be Chinese: then both languages add their spellings. */
+export class KanaSpellings implements SpellingKind {
   detects(text: string) {
-    return /[\u3040-\u30ff\p{Script=Han}]/u.test(text);
+    return /[\u3040-\u30ff]/.test(text);
   }
 
-  /** "トウキョウ" -> "toukyou", "ストーリー" -> "sutori" and "stoory" */
+  /** "トウキョウ" -> "toukyou"; "夜に駆ける" -> "夜 ni 駆 keru" */
   find(text: string) {
-    const spellings: string[] = [];
-    const romaji = this.romanize(text);
-    if (romaji) {
-      spellings.push(romaji);
-    }
-
-    spellings.push(...loanwordVariants(text));
-    return spellings;
+    return [kanaToRomaji(text)];
   }
 
-  /** A romanised copy of the text, or "" when there's no kana in it, even after reading the kanji. */
-  private romanize(text: string) {
-    let readable = text;
-    if (this.kanjiReader && /\p{Script=Han}/u.test(text)) {
-      try {
-        readable = this.kanjiReader(text);
-      } catch {
-        // Fall back to romanising only the kana
-      }
-    }
-
-    if (!/[\u3040-\u30ff]/.test(readable)) {
-      return "";
-    }
-
-    return kanaToRomaji(readable);
+  /** Also for the kanji and loanword spellings, which both end in romaji. */
+  toRomaji(text: string, options: { longVowels?: boolean } = {}) {
+    return kanaToRomaji(text, options);
   }
 }

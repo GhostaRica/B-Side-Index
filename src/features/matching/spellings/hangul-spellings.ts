@@ -1,6 +1,6 @@
-/** Korean: hangul to Revised Romanization (approximate). */
+/** Korean hangul to Revised Romanization (approximate). */
 import { collapseSpaces } from "../services/text";
-import type { LanguageSpellings } from "../types/matching.types";
+import type { SpellingKind } from "../types/matching.types";
 
 // prettier-ignore
 const HANGUL_INITIALS = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"];
@@ -35,7 +35,7 @@ function hangulToRoman(text: string) {
   return collapseSpaces(romanized);
 }
 
-export class KoreanSpellings implements LanguageSpellings {
+export class HangulSpellings implements SpellingKind {
   detects(text: string) {
     return /[가-힣]/.test(text);
   }

@@ -1,32 +1,41 @@
 /**
  * Other ways to write a title or a name, so a title written one way on the page still matches
  * the library writing it another way: romaji for Japanese, romanisation for Korean, simplified
- * and traditional for Chinese. Each language only adds spellings for text with its characters.
+ * and traditional for Chinese. Each kind only adds spellings for text it has something to add for.
  */
 import { ChineseSpellings } from "../spellings/chinese-spellings";
-import { JapaneseSpellings } from "../spellings/japanese-spellings";
-import { KoreanSpellings } from "../spellings/korean-spellings";
-import type { KanjiReader, LanguageSpellings } from "../types/matching.types";
+import { HangulSpellings } from "../spellings/hangul-spellings";
+import { KanaSpellings } from "../spellings/kana-spellings";
+import { KanjiSpellings } from "../spellings/kanji-spellings";
+import { LoanwordSpellings } from "../spellings/loanword-spellings";
+import type { KanjiReader, SpellingKind } from "../types/matching.types";
 import { bracketContents, NOISE_PATTERN, removeBrackets, stripNoise, VERSION_PATTERN } from "./text";
 
 export class SpellingService {
-  private japanese = new JapaneseSpellings();
-  private languages: LanguageSpellings[] = [this.japanese, new KoreanSpellings(), new ChineseSpellings()];
+  private kana = new KanaSpellings();
+  private kanji = new KanjiSpellings(this.kana);
+  private kinds: SpellingKind[] = [
+    this.kana,
+    this.kanji,
+    new LoanwordSpellings(this.kana),
+    new HangulSpellings(),
+    new ChineseSpellings(),
+  ];
 
   /** Null when the kanji dictionary isn't installed: kanji then gets no romaji. */
   setKanjiReader(reader: KanjiReader | null) {
-    this.japanese.kanjiReader = reader;
+    this.kanji.kanjiReader = reader;
   }
 
-  /** Every other spelling, from each language whose characters are in the text: "時間" -> ["jikan", "时间"]. */
+  /** Every other spelling, from each kind that has one for the text: "時間" -> ["jikan", "时间"]. */
   find(text: string) {
     const spellings: string[] = [];
-    for (const language of this.languages) {
-      if (!language.detects(text)) {
+    for (const kind of this.kinds) {
+      if (!kind.detects(text)) {
         continue;
       }
 
-      for (const spelling of language.find(text)) {
+      for (const spelling of kind.find(text)) {
         if (spelling && spelling !== text && !spellings.includes(spelling)) {
           spellings.push(spelling);
         }

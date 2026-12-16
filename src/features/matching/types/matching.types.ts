@@ -12,9 +12,9 @@ export interface ArtistAlias {
 /** Replaces Japanese words with their katakana reading. */
 export type KanjiReader = (text: string) => string;
 
-/** One language's other spellings of a text: romaji, the other Chinese form, ... */
-export interface LanguageSpellings {
-  /** Whether the text has characters of this language. */
+/** One kind of other spelling of a text: kana in romaji, the other Chinese form, ... */
+export interface SpellingKind {
+  /** Whether this kind has anything to add for the text. */
   detects(text: string): boolean;
   /** Other ways to write the text. May include the text itself or "": the SpellingService drops those. */
   find(text: string): string[];

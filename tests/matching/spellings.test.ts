@@ -8,17 +8,26 @@ describe("find", () => {
     expect(spellings.find("Song")).toEqual([]);
   });
 
-  test("Japanese kana is romanised", () => {
+  test("kana is romanised", () => {
     expect(spellings.find("トウキョウ")).toEqual(["toukyou"]);
   });
 
-  test("Japanese kanji gets romaji once the dictionary is loaded", () => {
-    const withReader = new SpellingService();
-    withReader.setKanjiReader((text) => text.replace("時間", "ジカン"));
-    expect(withReader.find("時間")).toContain("jikan");
+  test("katakana loanwords also get English guesses", () => {
+    // "stoory" compares equal to "story": doubled letters are ignored
+    expect(spellings.find("ストーリー")).toEqual(["sutori", "sutoory", "stoory"]);
   });
 
-  test("Korean hangul is romanised", () => {
+  test("kanji gets nothing of its own without the dictionary", () => {
+    expect(spellings.find("夜に駆ける")).toEqual(["夜 ni 駆 keru"]);
+  });
+
+  test("kanji is read once the dictionary is loaded; the kana-only spelling stays", () => {
+    const withReader = new SpellingService();
+    withReader.setKanjiReader((text) => text.replace("夜に駆ける", "ヨル ニ カケル"));
+    expect(withReader.find("夜に駆ける")).toEqual(["夜 ni 駆 keru", "yoru ni kakeru"]);
+  });
+
+  test("hangul is romanised", () => {
     expect(spellings.find("봄날")).toEqual(["bomnal"]);
   });
 
