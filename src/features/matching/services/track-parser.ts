@@ -51,6 +51,19 @@ function quotedTitle(text: string) {
   return { title, around };
 }
 
+// Joins two names of one song: "真夜中のドア〜stay with me", "Song ＊Subtitle", "Song 〜Subtitle〜"
+const SUBTITLE_PATTERN = /[〜～＊]/;
+
+/** "真夜中のドア〜stay with me" -> ["真夜中のドア", "stay with me"]; [] when there's only one name. */
+function subtitleParts(text: string) {
+  const pieces = text
+    .split(SUBTITLE_PATTERN)
+    .map((piece) => piece.trim())
+    .filter(Boolean);
+
+  return pieces.length >= 2 ? pieces : [];
+}
+
 export class TrackParser {
   private spellings: SpellingService;
 
@@ -128,21 +141,26 @@ export class TrackParser {
           // "Tokyo - 'Song' 東京": the quoted bit is the title, the rest are singers
           const quoted = quotedTitle(part);
           if (quoted) {
-            this.add(interpretations, quoted.title, [...quoted.around, ...others, channel], primary);
+            this.addWithSubtitles(interpretations, quoted.title, [...quoted.around, ...others, channel], primary);
           }
 
-          this.add(interpretations, part, [...others, channel], primary);
+          this.addWithSubtitles(interpretations, part, [...others, channel], primary);
         }
       } else {
         const quoted = quotedTitle(line);
         if (quoted) {
-          this.add(interpretations, quoted.title, [...quoted.around, channel]);
+          this.addWithSubtitles(interpretations, quoted.title, [...quoted.around, channel]);
         }
       }
     }
 
     for (const line of lines) {
-      this.add(interpretations, line, [channel]);
+      // A line that wasn't split is a title on its own, so its names count too
+      if (splitTopLevel(line).length === 1) {
+        this.addWithSubtitles(interpretations, line, [channel]);
+      } else {
+        this.add(interpretations, line, [channel]);
+      }
     }
 
     // Split readings first, the whole lines last as a fallback
@@ -160,6 +178,19 @@ export class TrackParser {
     }
 
     interpretations.push(this.interpretation(candidate, artists, primary));
+  }
+
+  /** Adds a reading, then each name of a song that has two, as less likely readings. */
+  private addWithSubtitles(
+    interpretations: Interpretation[],
+    candidate: string,
+    artists: (string | undefined)[],
+    primary = true,
+  ) {
+    this.add(interpretations, candidate, artists, primary);
+    for (const piece of subtitleParts(candidate)) {
+      this.add(interpretations, piece, artists, false);
+    }
   }
 
   /**

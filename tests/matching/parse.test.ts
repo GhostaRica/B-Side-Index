@@ -67,6 +67,22 @@ describe("YouTube titles", () => {
     expect(titles).toContain("どうにかなっちゃいそう！");
   });
 
+  test("each name of a song joined by 〜 is also read on its own", () => {
+    const titles = allTitles("真夜中のドア〜stay with me / 宝鐘マリン cover", "Marine Ch. 宝鐘マリン hololive3期生");
+    expect(titles).toEqual(expect.arrayContaining(["真夜中のドア〜stay with me", "真夜中のドア", "stay with me"]));
+  });
+
+  test("a subtitle wrapped in 〜 or after ＊ is read on its own", () => {
+    expect(allTitles("Song 〜Subtitle〜", "Singer")).toEqual(expect.arrayContaining(["Song", "Subtitle"]));
+    expect(allTitles("Treasure Box ＊たからばこ", "Singer")).toEqual(
+      expect.arrayContaining(["Treasure Box", "たからばこ"]),
+    );
+  });
+
+  test("a trailing ～ for a long sound isn't a subtitle", () => {
+    expect(allTitles("すき～", "Singer")).toEqual(["すき～"]);
+  });
+
   test("the same artist from title and channel is listed once", () => {
     expect(mainReading("Artist - Song", "artist").artists).toEqual(["Artist"]);
   });

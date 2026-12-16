@@ -176,6 +176,28 @@ describe("other spellings", () => {
   });
 });
 
+describe("subtitles", () => {
+  test("finds a song tagged by only one of its two names", async () => {
+    // The tags of the file in the library
+    const marine = fakeProvider([
+      {
+        title: "Stay with me (宝鐘マリン cover)",
+        artists: ["Houshou Marine"],
+        album: "Stay with me (宝鐘マリン cover)",
+        duration: 309,
+      },
+    ]);
+
+    const video = youtubeVideo("真夜中のドア〜stay with me / 宝鐘マリン cover", "Marine Ch. 宝鐘マリン hololive3期生");
+    const result = await matcher.lookup(marine, video);
+    expect(bestMatch(result)).toEqual({
+      title: "Stay with me (宝鐘マリン cover)",
+      artists: ["Houshou Marine"],
+      match: "maybe",
+    });
+  });
+});
+
 describe("noise", () => {
   test("finds a Japanese title followed by 'Official Music Video' outside brackets", async () => {
     const nomelon = fakeProvider([{ title: "どうにかなっちゃいそう！", artists: ["NOMELON NOLEMON"] }]);
