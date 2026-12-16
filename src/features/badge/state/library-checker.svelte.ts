@@ -3,11 +3,10 @@
  * asks the background whether it's in the library, and shows the badge.
  */
 import { mount, unmount } from "svelte";
-import { browser } from "wxt/browser";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
 import { createShadowRootUi } from "wxt/utils/content-script-ui/shadow-root";
 import type { ConfigService } from "@/core/config";
-import { sendToBackground, type CheckState, type ContentMessage, type PageState } from "@/core/messages";
+import { backgroundMessages, errorMessage, pageMessages, type CheckState, type PageState } from "@/core/messages";
 import type { PageTrack, Site } from "@/features/sites";
 import Badge from "../components/Badge.svelte";
 
@@ -16,6 +15,11 @@ const POLL_INTERVAL_MS = 700;
 const MAX_DURATION_WAITS = 6;
 
 const IDLE: CheckState = { track: null, status: "idle", result: null, error: null };
+
+/** A ProviderError from the background keeps its `unconfigured` field, though it arrives as a plain Error. */
+function isUnconfigured(error: unknown) {
+  return error instanceof Error && "unconfigured" in error && error.unconfigured === true;
+}
 
 export class LibraryChecker {
   /** Mounts the badge and starts watching the page. Call it from a content script's main(). */
@@ -71,6 +75,8 @@ export class LibraryChecker {
   private durationWaits = 0;
   private lookupStarted = false;
   private stopWatchingServer: (() => void) | null = null;
+  /** The popup's listeners, removed again in `stop`. */
+  private removePageListeners: (() => void)[] = [];
 
   constructor(context: ContentScriptContext, site: Site, config: ConfigService) {
     this.context = context;
@@ -90,32 +96,23 @@ export class LibraryChecker {
     this.context.addEventListener(document, "fullscreenchange", updateFullscreen);
     updateFullscreen();
 
-    browser.runtime.onMessage.addListener(this.handleMessage);
+    // The popup asks the page
+    this.removePageListeners = [
+      pageMessages.onMessage("getState", () => this.pageState()),
+      pageMessages.onMessage("recheck", () => this.recheck()),
+    ];
 
     this.context.setInterval(() => this.poll(), POLL_INTERVAL_MS);
     this.poll();
   }
 
-  /** Answers the popup. An arrow function, so `this` stays the checker and it can be removed again. */
-  private readonly handleMessage = (
-    message: ContentMessage,
-    _sender: unknown,
-    sendResponse: (reply: unknown) => void,
-  ) => {
-    if (message.type === "getState") {
-      const state: PageState = { ...$state.snapshot(this.state), enabled: this.isEnabled() };
-      sendResponse(state);
-    }
-
-    if (message.type === "recheck") {
-      this.recheck();
-      sendResponse({ ok: true });
-    }
-  };
-
-  /** Removes what the context doesn't remove by itself: the message listener and the config watcher. */
+  /** Removes what the context doesn't remove by itself: the popup's listeners and the config watcher. */
   stop() {
-    browser.runtime.onMessage.removeListener(this.handleMessage);
+    for (const removeListener of this.removePageListeners) {
+      removeListener();
+    }
+
+    this.removePageListeners = [];
     this.stopWatchingServer?.();
   }
 
@@ -182,20 +179,31 @@ export class LibraryChecker {
     this.currentKey = null;
     this.candidateKey = null;
     this.state = IDLE;
-    void sendToBackground({ type: "clearBadge" });
+    backgroundMessages.sendMessage("clearBadge").catch(() => {
+      // The background is gone, e.g. after the extension was reloaded: nothing to clear
+    });
   }
 
   private async check(track: PageTrack, key: string) {
-    const reply = await sendToBackground({ type: "lookup", track });
-    if (key !== this.currentKey) {
-      return; // the track changed meanwhile
-    }
+    try {
+      const result = await backgroundMessages.sendMessage("lookup", track);
+      if (key !== this.currentKey) {
+        return; // the track changed meanwhile
+      }
 
-    if (reply.ok) {
-      this.state = { track, status: reply.result.status, result: reply.result, error: null };
-    } else {
-      const status = reply.unconfigured ? "unconfigured" : "error";
-      this.state = { track, status, result: null, error: reply.error };
+      this.state = { track, status: result.status, result, error: null };
+    } catch (error) {
+      if (key !== this.currentKey) {
+        return;
+      }
+
+      const status = isUnconfigured(error) ? "unconfigured" : "error";
+      this.state = { track, status, result: null, error: errorMessage(error) };
     }
+  }
+
+  /** What the popup shows: the badge's state and whether the site is turned on. */
+  private pageState(): PageState {
+    return { ...$state.snapshot(this.state), enabled: this.isEnabled() };
   }
 }

@@ -2,11 +2,11 @@
  * The background's work: talks to the music server for the content scripts and the popup
  * (content scripts can't: CORS), runs lookups and sets the toolbar icon's badge.
  */
-import { browser, type Browser } from "wxt/browser";
+import { browser } from "wxt/browser";
 import type { ConfigService } from "@/core/config";
-import { errorMessage, type BackgroundMessage, type Failure, type Reply } from "@/core/messages";
+import { backgroundMessages } from "@/core/messages";
 import { Matcher, type LookupResult } from "@/features/matching";
-import { CoverCache, ProviderError, Providers, type Provider } from "@/features/provider";
+import { CoverCache, Providers, type Provider } from "@/features/provider";
 import type { PageTrack } from "@/features/sites";
 import type { CachedLookup, ToolbarBadge } from "../types/library.types";
 
@@ -54,64 +54,35 @@ export class LibraryService {
       this.lookupCache.clear();
     });
 
-    browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      this.handle(message as BackgroundMessage, sender)
-        .then(sendResponse)
-        .catch((error: unknown) => {
-          const failure: Failure = {
-            ok: false,
-            error: errorMessage(error),
-            unconfigured: error instanceof ProviderError && error.unconfigured,
-          };
-
-          sendResponse(failure);
-        });
-
-      return true; // replies asynchronously
-    });
+    backgroundMessages.onMessage("lookup", (message) => this.lookup(message.data, message.sender.tab?.id));
+    backgroundMessages.onMessage("clearBadge", (message) => this.setToolbarBadge(message.sender.tab?.id, null));
+    backgroundMessages.onMessage("cover", (message) => this.cover(message.data));
+    backgroundMessages.onMessage("openSettings", () => browser.runtime.openOptionsPage());
+    backgroundMessages.onMessage("dictionaryChanged", () => this.reloadKanjiDictionary());
   }
 
-  private async handle(
-    message: BackgroundMessage,
-    sender: Browser.runtime.MessageSender,
-  ): Promise<Reply<BackgroundMessage["type"]>> {
+  /** Looks the track up and shows the result on the toolbar icon of the tab it came from. */
+  private async lookup(track: PageTrack, tabId: number | undefined) {
     await this.configReady;
-    const tabId = sender.tab?.id;
-
-    switch (message.type) {
-      case "lookup": {
-        try {
-          const result = await this.cachedLookup(message.track);
-          await this.setToolbarBadge(tabId, result.status);
-          return { ok: true, result };
-        } catch (error) {
-          await this.setToolbarBadge(tabId, "error");
-          throw error;
-        }
-      }
-
-      case "clearBadge": {
-        await this.setToolbarBadge(tabId, null);
-        return { ok: true };
-      }
-
-      case "cover": {
-        const dataUrl = await this.coverCache.get(this.getProvider(), message.coverArt);
-        return { ok: true, dataUrl };
-      }
-
-      case "openSettings": {
-        await browser.runtime.openOptionsPage();
-        return { ok: true };
-      }
-
-      case "dictionaryChanged": {
-        // Load it again before the next lookup; earlier results were matched without it
-        this.matcher.reloadKanjiDictionary();
-        this.lookupCache.clear();
-        return { ok: true };
-      }
+    try {
+      const result = await this.cachedLookup(track);
+      await this.setToolbarBadge(tabId, result.status);
+      return result;
+    } catch (error) {
+      await this.setToolbarBadge(tabId, "error");
+      throw error; // a ProviderError keeps its `unconfigured` on the way to the page
     }
+  }
+
+  private async cover(coverArt: string) {
+    await this.configReady;
+    return this.coverCache.get(this.getProvider(), coverArt);
+  }
+
+  /** Loads it again before the next lookup; earlier results were matched without it. */
+  private reloadKanjiDictionary() {
+    this.matcher.reloadKanjiDictionary();
+    this.lookupCache.clear();
   }
 
   private getProvider() {

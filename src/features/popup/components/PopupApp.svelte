@@ -4,7 +4,7 @@
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import Settings from "@lucide/svelte/icons/settings";
   import logo from "@/assets/icon/icon.svg";
-  import type { ContentMessage, PageState } from "@/core/messages";
+  import { pageMessages, type PageState } from "@/core/messages";
   import { STATUS_DISPLAY, TrackRow } from "@/features/badge";
 
   /** How often to ask the page again while it's still checking. */
@@ -17,15 +17,16 @@
 
   const display = $derived(page && page.status !== "idle" ? STATUS_DISPLAY[page.status] : null);
 
-  async function sendToPage(message: ContentMessage) {
+  /** Null when there's no content script on the tab's site. */
+  async function readPageState() {
     if (tabId === undefined) {
       return null;
     }
 
     try {
-      return await browser.tabs.sendMessage(tabId, message);
+      return await pageMessages.sendMessage("getState", undefined, tabId);
     } catch {
-      return null; // no content script on this site
+      return null;
     }
   }
 
@@ -35,7 +36,7 @@
       tabId = tab?.id;
     }
 
-    const state = (await sendToPage({ type: "getState" })) as PageState | null;
+    const state = await readPageState();
     if (state) {
       page = state;
     }
@@ -46,7 +47,12 @@
   }
 
   async function recheck() {
-    await sendToPage({ type: "recheck" });
+    if (tabId !== undefined) {
+      await pageMessages.sendMessage("recheck", undefined, tabId).catch(() => {
+        // No content script on this site: nothing to check again
+      });
+    }
+
     setTimeout(showCurrentPage, RECHECK_DELAY_MS);
   }
 

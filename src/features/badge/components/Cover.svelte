@@ -1,6 +1,6 @@
 <!-- An album cover from the background, with a placeholder until it arrives. -->
 <script lang="ts" module>
-  import { sendToBackground } from "@/core/messages";
+  import { backgroundMessages } from "@/core/messages";
 
   /** coverArt -> data: URL, for as long as the page is open. */
   // A plain cache, not UI state, so it does not need to be reactive.
@@ -10,7 +10,7 @@
   function loadCover(coverArt: string) {
     let loading = cache.get(coverArt);
     if (!loading) {
-      loading = sendToBackground({ type: "cover", coverArt }).then((reply) => (reply.ok ? reply.dataUrl : null));
+      loading = backgroundMessages.sendMessage("cover", coverArt).catch(() => null);
       cache.set(coverArt, loading);
     }
 

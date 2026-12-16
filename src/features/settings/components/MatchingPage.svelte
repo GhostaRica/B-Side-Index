@@ -6,7 +6,7 @@
   import Users from "@lucide/svelte/icons/users";
   import Card from "@/shared/components/Card.svelte";
   import Note from "@/shared/components/Note.svelte";
-  import { errorMessage, sendToBackground } from "@/core/messages";
+  import { backgroundMessages, errorMessage } from "@/core/messages";
   import {
     dictionaryInfo,
     DICTIONARY_BYTES,
@@ -47,7 +47,7 @@
         progress = loaded / total;
       });
 
-      await sendToBackground({ type: "dictionaryChanged" });
+      await backgroundMessages.sendMessage("dictionaryChanged");
       await refresh();
     } catch (failure) {
       error = `Download failed: ${errorMessage(failure)}`;
@@ -60,7 +60,7 @@
     error = "";
     try {
       await removeDictionary();
-      await sendToBackground({ type: "dictionaryChanged" });
+      await backgroundMessages.sendMessage("dictionaryChanged");
     } catch (failure) {
       error = `Couldn't remove the dictionary: ${errorMessage(failure)}`;
     }

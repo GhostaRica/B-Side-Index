@@ -43,6 +43,7 @@
   "dependencies": {
     "@lucide/svelte": "^1.89.0",
     "@noble/hashes": "^2.5.0",
+    "@webext-core/messaging": "^4.0.2",
     "kuromoji": "0.1.2"
   }
 }

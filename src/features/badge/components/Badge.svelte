@@ -3,7 +3,7 @@
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import Settings from "@lucide/svelte/icons/settings";
   import Close from "@lucide/svelte/icons/x";
-  import { sendToBackground } from "@/core/messages";
+  import { backgroundMessages } from "@/core/messages";
   import type { LibraryChecker } from "../state/library-checker.svelte";
   import { STATUS_DISPLAY } from "../status";
   import Cover from "./Cover.svelte";
@@ -18,7 +18,9 @@
   const showCover = $derived(!!bestMatch?.coverArt && ["found", "maybe", "similar"].includes(state.status));
 
   function openSettings() {
-    void sendToBackground({ type: "openSettings" });
+    backgroundMessages.sendMessage("openSettings").catch(() => {
+      // The background is gone, e.g. after the extension was reloaded
+    });
   }
 
   function onPillClick() {

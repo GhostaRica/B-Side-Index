@@ -13,6 +13,7 @@
   import nobleHashesLicence from "@/assets/licences/noble-hashes.txt?raw";
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
   import unicodeLicence from "@/assets/licences/unicode.txt?raw";
+  import webextMessagingLicence from "@/assets/licences/webext-core-messaging.txt?raw";
   import type { BrandVersion, SettingsPageProps } from "../types/settings.types";
 
   // Every settings page gets the config; this one doesn't need it
@@ -132,6 +133,13 @@
       licence: "MIT",
       note: "MD5 and SHA-256 for signing in to Subsonic and Ampache servers.",
       text: nobleHashesLicence,
+    },
+    {
+      name: "@webext-core/messaging",
+      url: "https://webext-core.aklinker1.io/messaging/",
+      licence: "MIT",
+      note: "Typed messages between the pages, the popup and the background.",
+      text: webextMessagingLicence,
     },
     {
       name: "kuromoji.js",

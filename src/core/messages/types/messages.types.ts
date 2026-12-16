@@ -2,32 +2,26 @@
 import type { LookupResult, LookupStatus } from "@/features/matching";
 import type { PageTrack } from "@/features/sites";
 
-/** Requests the background handles, with what their `{ ok: true }` reply carries. */
-export interface BackgroundRequests {
-  lookup: { request: { track: PageTrack }; reply: { result: LookupResult } };
+/**
+ * What the background answers. A failure arrives as a thrown error; when no music server is set
+ * up yet, that error has `unconfigured: true`.
+ */
+export interface BackgroundProtocol {
+  lookup(track: PageTrack): LookupResult;
   /** Clears the toolbar icon's badge for the sender's tab. */
-  clearBadge: { request: object; reply: object };
-  /** A small album cover as a data: URL. */
-  cover: { request: { coverArt: string }; reply: { dataUrl: string | null } };
-  openSettings: { request: object; reply: object };
+  clearBadge(): void;
+  /** A small album cover as a data: URL, or null when there is none. */
+  cover(coverArt: string): string | null;
+  openSettings(): void;
   /** The kanji dictionary was installed or removed. */
-  dictionaryChanged: { request: object; reply: object };
+  dictionaryChanged(): void;
 }
 
-export type BackgroundRequestType = keyof BackgroundRequests;
-
-export type BackgroundMessage<Type extends BackgroundRequestType = BackgroundRequestType> = {
-  [Key in Type]: { type: Key } & BackgroundRequests[Key]["request"];
-}[Type];
-
-export interface Failure {
-  ok: false;
-  error: string;
-  /** No music server set up yet. */
-  unconfigured?: boolean;
+/** What the content script on a page answers: the popup asks it. */
+export interface PageProtocol {
+  getState(): PageState;
+  recheck(): void;
 }
-
-export type Reply<Type extends BackgroundRequestType> = ({ ok: true } & BackgroundRequests[Type]["reply"]) | Failure;
 
 export type CheckStatus = "idle" | "checking" | LookupStatus | "error" | "unconfigured";
 
@@ -38,8 +32,5 @@ export interface CheckState {
   result: LookupResult | null;
   error: string | null;
 }
-
-/** Requests a content script handles. */
-export type ContentMessage = { type: "getState" } | { type: "recheck" };
 
 export type PageState = CheckState & { enabled: boolean };
