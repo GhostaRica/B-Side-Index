@@ -14,6 +14,7 @@
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
   import unicodeLicence from "@/assets/licences/unicode.txt?raw";
   import webextMessagingLicence from "@/assets/licences/webext-core-messaging.txt?raw";
+  import wxtLicence from "@/assets/licences/wxt.txt?raw";
   import type { BrandVersion, SettingsPageProps } from "../types/settings.types";
 
   // Every settings page gets the config; this one doesn't need it
@@ -127,6 +128,13 @@
       text: lucideLicence,
     },
     { name: "Svelte", url: "https://svelte.dev", licence: "MIT", note: "UI framework.", text: svelteLicence },
+    {
+      name: "WXT",
+      url: "https://wxt.dev",
+      licence: "MIT",
+      note: "Extension framework; also places the badge on the page.",
+      text: wxtLicence,
+    },
     {
       name: "noble-hashes",
       url: "https://github.com/paulmillr/noble-hashes",
