@@ -152,6 +152,23 @@ describe("other spellings", () => {
     expect(bestMatch(result)).toEqual({ title: "午夜钟敲十三下", artists: ["塞壬唱片-MSR"], match: "found" });
   });
 
+  test("a single tagged in katakana is a maybe when the album has the page's title", async () => {
+    // The tags of the file in the library
+    const dada = fakeProvider([{ title: "クイン", artists: ["dada"], album: "Quinn", duration: 102 }]);
+    const result = await matcher.lookup(dada, youtubeVideo("Quinn ft. Yi Xi", "dada"));
+    expect(bestMatch(result)).toEqual({ title: "クイン", artists: ["dada"], match: "maybe" });
+  });
+
+  test("on a title track's album, the song itself still comes first", async () => {
+    const album = fakeProvider([
+      { title: "Other Song", artists: ["Singer"], album: "Thriller" },
+      { title: "Thriller", artists: ["Singer"], album: "Thriller" },
+    ]);
+
+    const result = await matcher.lookup(album, youtubeVideo("Singer - Thriller", "Singer"));
+    expect(bestMatch(result)).toEqual({ title: "Thriller", artists: ["Singer"], match: "found" });
+  });
+
   test("finds a traditional Chinese title from a simplified Chinese video", async () => {
     const traditional = fakeProvider([{ title: "我們的愛", artists: ["Band"] }]);
     const result = await matcher.lookup(traditional, youtubeVideo("我们的爱", "Band"));

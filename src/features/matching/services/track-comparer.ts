@@ -62,6 +62,14 @@ export class TrackComparer {
     return best;
   }
 
+  /**
+   * Whether the page title is the track's album name. Singles are often tagged with the title in
+   * one script and the English name as the album: "クイン" on the album "Quinn".
+   */
+  isAlbumName(pageSpellings: string[], track: Track) {
+    return !!track.album && this.titleScore(pageSpellings, track.album) === 1;
+  }
+
   /** Every way to write the names: split on "&", "feat." etc., and in other spellings. */
   private nameKeys(names: (string | undefined)[]) {
     const keys = new Set<string>();

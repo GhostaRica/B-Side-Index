@@ -158,6 +158,13 @@ export class Matcher {
         match = null;
       }
 
+      // A single tagged by its other name. Only "maybe": on a title track's album, every song
+      // has that album name
+      const isAlbumName = artist === 1 && this.comparer.isAlbumName(interpretation.spellings, track);
+      if (isAlbumName && (!match || RANK[match] < RANK.maybe)) {
+        match = "maybe";
+      }
+
       if (!match) {
         continue;
       }
