@@ -1,6 +1,7 @@
 <!-- The inputs a provider class declares in its static `fields`. -->
 <script lang="ts">
   import Field from "@/shared/components/Field.svelte";
+  import PasswordInput from "@/shared/components/PasswordInput.svelte";
   import Toggle from "@/shared/components/Toggle.svelte";
   import type { FullAutoFill } from "svelte/elements";
   import type { ConfigKey, ConfigValues } from "@/core/config";
@@ -52,6 +53,13 @@
             <option value={option.value}>{option.label}</option>
           {/each}
         </select>
+      {:else if field.type === "password"}
+        <PasswordInput
+          bind:value={() => textOf(field.key), (value) => update(field.key, value)}
+          placeholder={field.placeholder}
+          required={field.required}
+          autocomplete={autocompleteFor(field)}
+        />
       {:else}
         <input
           type={field.type}
