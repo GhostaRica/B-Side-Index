@@ -1,7 +1,8 @@
 // https://www.subsonic.org/pages/api.jsp · https://opensubsonic.netlify.app
+import { md5 } from "@noble/hashes/legacy.js";
+import { bytesToHex, randomBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import type { ConfigValues } from "@/core/config";
 import { passwordField, serverUrlField, usernameField } from "../utils/fields";
-import { md5, randomHex, utf8Hex } from "../utils/hash";
 import { addParams, cleanBaseUrl } from "../utils/http";
 import { Provider } from "./provider";
 import type { SubsonicEnvelope, SubsonicSong } from "../types/subsonic.types";
@@ -97,10 +98,11 @@ export class SubsonicProvider extends Provider {
     // The API's parameter names: u user, v version, c client, f format, p password, t token, s salt
     const query = new URLSearchParams({ u: this.username, v: API_VERSION, c: CLIENT_NAME, f: "json" });
     if (this.legacyAuth) {
-      query.set("p", `enc:${utf8Hex(this.password)}`);
+      query.set("p", `enc:${bytesToHex(utf8ToBytes(this.password))}`);
     } else {
-      const salt = randomHex(8);
-      query.set("t", md5(this.password + salt));
+      // A new salt for every request; the token is md5(password + salt)
+      const salt = bytesToHex(randomBytes(8));
+      query.set("t", bytesToHex(md5(utf8ToBytes(this.password + salt))));
       query.set("s", salt);
     }
 

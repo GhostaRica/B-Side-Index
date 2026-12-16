@@ -1,7 +1,8 @@
 // https://ampache.org/api/
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import type { ConfigValues } from "@/core/config";
 import { passwordField, serverUrlField, usernameField } from "../utils/fields";
-import { sha256Hex } from "../utils/hash";
 import { addParams, cleanBaseUrl } from "../utils/http";
 import { Provider } from "./provider";
 import type { AmpacheResponse, AmpacheSong, NumberLike, Session } from "../types/ampache.types";
@@ -155,15 +156,16 @@ export class AmpacheProvider extends Provider {
     return coverArt;
   }
 
-  private async credentials(): Promise<QueryParams> {
+  private credentials(): QueryParams {
     if (this.authMode === AUTH_MODE.apiKey) {
       return { auth: this.apiKey };
     }
 
     const timestamp = String(Math.floor(Date.now() / 1000));
-    const passwordHash = await sha256Hex(this.password);
+    // The passphrase is sha256(timestamp + sha256(password))
+    const passwordHash = bytesToHex(sha256(utf8ToBytes(this.password)));
     return {
-      auth: await sha256Hex(timestamp + passwordHash),
+      auth: bytesToHex(sha256(utf8ToBytes(timestamp + passwordHash))),
       timestamp,
       user: this.username,
     };
@@ -171,7 +173,7 @@ export class AmpacheProvider extends Provider {
 
   private async handshake(): Promise<Session> {
     const query = new URLSearchParams({ action: "handshake", version: API_VERSION });
-    addParams(query, await this.credentials());
+    addParams(query, this.credentials());
     const response = (await this.get(`${this.endpoint}?${query}`)) as AmpacheResponse | null;
     if (!response) {
       throw new ProviderError("Not an Ampache response – check the URL.");

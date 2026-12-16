@@ -10,6 +10,7 @@
   import Card from "@/shared/components/Card.svelte";
   import kuromojiLicence from "@/assets/licences/kuromoji.txt?raw";
   import lucideLicence from "@/assets/licences/lucide.txt?raw";
+  import nobleHashesLicence from "@/assets/licences/noble-hashes.txt?raw";
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
   import unicodeLicence from "@/assets/licences/unicode.txt?raw";
   import type { BrandVersion, SettingsPageProps } from "../types/settings.types";
@@ -125,6 +126,13 @@
       text: lucideLicence,
     },
     { name: "Svelte", url: "https://svelte.dev", licence: "MIT", note: "UI framework.", text: svelteLicence },
+    {
+      name: "noble-hashes",
+      url: "https://github.com/paulmillr/noble-hashes",
+      licence: "MIT",
+      note: "MD5 and SHA-256 for signing in to Subsonic and Ampache servers.",
+      text: nobleHashesLicence,
+    },
     {
       name: "kuromoji.js",
       url: "https://github.com/takuyaa/kuromoji.js",
