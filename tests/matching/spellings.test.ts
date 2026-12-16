@@ -17,6 +17,15 @@ describe("find", () => {
     expect(spellings.find("ストーリー")).toEqual(["sutori", "sutoory", "stoory"]);
   });
 
+  test("a small tsu also marks a loanword; エイ can stand for an English 'ai'", () => {
+    expect(spellings.find("ブレインロット")).toEqual(["bureinrotto", "brainrot"]);
+  });
+
+  test("other loanwords still get their guesses", () => {
+    expect(spellings.find("ドリーム")).toEqual(["dorimu", "doreemu", "dreem"]);
+    expect(spellings.find("マーケット")).toEqual(["maketto", "marketto", "market"]);
+  });
+
   test("kanji gets nothing of its own without the dictionary", () => {
     expect(spellings.find("夜に駆ける")).toEqual(["夜 ni 駆 keru"]);
   });

@@ -19,8 +19,9 @@ export class LoanwordSpellings implements SpellingKind {
    * Only guesses, so they're compared exactly and never fuzzily.
    */
   private guesses(word: string): string[] {
-    // Only words that look like loanwords: a long vowel mark or small vowel kana (ドゥ, ファ, ティ)
-    if (!/[ーァィゥェォ]/.test(word)) {
+    // Only words that look like loanwords: a long vowel mark, small vowel kana (ドゥ, ファ, ティ)
+    // or a small tsu (ロット, ベッド)
+    if (!/[ーァィゥェォッ]/.test(word)) {
       return [];
     }
 
@@ -35,10 +36,12 @@ export class LoanwordSpellings implements SpellingKind {
       .replace(/uu/g, "oo") // ドゥー -> doo
       .replace(/ii$/, "y") // ストーリー -> story
       .replace(/ii/g, "ee");
-    // Without the vowels Japanese adds between consonants
+    // Without the vowels Japanese adds between consonants, and closer to English spelling
     const withoutAddedVowels = withEnglishVowels
       .replace(/(?<=[bcdfgkmpstvz])u(?=[bcdfgkmpqrstvwxz]|$)/g, "") // スト -> st
-      .replace(/(?<=[td])o(?=[bcdfgklmnpqrstvwxz]|$)/g, ""); // ドラ -> dr
+      .replace(/(?<=[td])o(?=[bcdfgklmnpqrstvwxz]|$)/g, "") // ドラ -> dr
+      .replace(/([bcdfgkmpstz])\1/g, "$1") // ロット -> rott -> rot
+      .replace(/ei/g, "ai"); // レイン -> rain
     const guesses = new Set([withEnglishVowels, withoutAddedVowels]);
     return [...guesses].filter((guess) => guess !== romaji && guess.length >= 3);
   }

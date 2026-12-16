@@ -134,6 +134,18 @@ describe("credits", () => {
 });
 
 describe("other spellings", () => {
+  test("finds a katakana loanword title once the artist's stage name has an alias", async () => {
+    // The tags of the file in the library
+    const tokyoManaka = fakeProvider([
+      { title: "Brain Rot", artists: ["Tokyo Manaka"], album: "Brain Rot", duration: 123 },
+    ]);
+    matcher.setArtistAliases([{ name: "Tokyo Manaka", aliases: ["東京真中"] }]);
+
+    const video = youtubeVideo("東京真中 - ブレインロット feat. 重音テト", "東京真中", { duration: 123 });
+    const result = await matcher.lookup(tokyoManaka, video);
+    expect(bestMatch(result)).toEqual({ title: "Brain Rot", artists: ["Tokyo Manaka"], match: "found" });
+  });
+
   // https://github.com/GhostaRica/B-Side-Index/issues/2
   test("finds a simplified Chinese title from a traditional Chinese video", async () => {
     const result = await matcher.lookup(library, youtubeVideo("午夜鐘敲十三下", "塞壬唱片-MSR - Onderwerp"));
