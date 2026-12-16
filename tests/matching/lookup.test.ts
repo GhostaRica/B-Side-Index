@@ -146,3 +146,20 @@ describe("other spellings", () => {
     expect(result.status).toBe("found");
   });
 });
+
+describe("noise", () => {
+  test("finds a Japanese title followed by 'Official Music Video' outside brackets", async () => {
+    const nomelon = fakeProvider([{ title: "どうにかなっちゃいそう！", artists: ["NOMELON NOLEMON"] }]);
+    const video = youtubeVideo(
+      "NOMELON NOLEMON / どうにかなっちゃいそう！ Official Music Video",
+      "ツミキ / NOMELON NOLEMON",
+    );
+
+    const result = await matcher.lookup(nomelon, video);
+    expect(bestMatch(result)).toEqual({
+      title: "どうにかなっちゃいそう！",
+      artists: ["NOMELON NOLEMON"],
+      match: "found",
+    });
+  });
+});

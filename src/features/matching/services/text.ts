@@ -48,6 +48,18 @@ export function bracketContents(text: string) {
 export const NOISE_PATTERN =
   /\b(official|video|audio|lyrics?|visuali[sz]er|mv|m\/v|pv|hd|hq|4k|1080p|explicit|clean|color coded|full album|audio only|videoclip|clip officiel|music video|performance video|animated video|topic|eng sub|sub)\b/i;
 
+/**
+ * Noise words at the end of a title part, outside brackets: "Song Official Music Video".
+ * Leaves out words that are also real titles ("Clean", "Explicit"), and needs text before them.
+ */
+const TRAILING_NOISE_PATTERN =
+  /(?<=\S)\s+(?:(?:official|video|audio|lyrics?|lyric video|visuali[sz]er|mv|m\/v|pv|hd|hq|4k|1080p|music video)\s*)+$/i;
+
+/** "どうにかなっちゃいそう！ Official Music Video" -> "どうにかなっちゃいそう！" */
+export function stripTrailingNoise(part: string) {
+  return part.replace(TRAILING_NOISE_PATTERN, "").trim();
+}
+
 /** Marks a different version of the same song. */
 export const VERSION_PATTERN =
   /\b(remaster(ed)?|version|ver\.?|edit|mix|remix|live|mono|stereo|demo|acoustic|instrumental|inst\.?|cover|covered|sped up|slowed|nightcore|extended|radio|karaoke|off vocal|reverb)\b/i;

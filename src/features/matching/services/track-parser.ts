@@ -2,7 +2,14 @@
 import type { PageTrack } from "@/features/sites";
 import type { Interpretation } from "../types/matching.types";
 import type { SpellingService } from "./spelling-service";
-import { BRACKET_PATTERN, collapseSpaces, NOISE_PATTERN, SEPARATOR_PATTERN, stripNoise } from "./text";
+import {
+  BRACKET_PATTERN,
+  collapseSpaces,
+  NOISE_PATTERN,
+  SEPARATOR_PATTERN,
+  stripNoise,
+  stripTrailingNoise,
+} from "./text";
 
 /** Splits on separators that aren't inside brackets. */
 function splitTopLevel(text: string) {
@@ -14,7 +21,8 @@ function splitTopLevel(text: string) {
 
   const parts = masked.split(SEPARATOR_PATTERN).map((part) => {
     const restored = part.replace(/\u0001(\d+)\u0002/g, (_, index) => brackets[Number(index)] ?? "");
-    return restored.trim();
+    // Before the noise-only check, which counts words by spaces: Japanese titles have none
+    return stripTrailingNoise(restored.trim());
   });
 
   return parts.filter(Boolean);

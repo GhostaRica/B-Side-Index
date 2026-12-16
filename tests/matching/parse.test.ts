@@ -59,6 +59,14 @@ describe("YouTube titles", () => {
     expect(mainReading("Song", "Artist Official Music").artists).toEqual(["Artist"]);
   });
 
+  test("'Official Music Video' after a Japanese title, outside brackets, is left out", () => {
+    const titles = allTitles(
+      "NOMELON NOLEMON / どうにかなっちゃいそう！ Official Music Video",
+      "ツミキ / NOMELON NOLEMON",
+    );
+    expect(titles).toContain("どうにかなっちゃいそう！");
+  });
+
   test("the same artist from title and channel is listed once", () => {
     expect(mainReading("Artist - Song", "artist").artists).toEqual(["Artist"]);
   });
