@@ -11,11 +11,11 @@
 
   let { checker }: { checker: LibraryChecker } = $props();
 
-  const state = $derived(checker.state);
-  const display = $derived(state.status === "idle" ? null : STATUS_DISPLAY[state.status]);
-  const bestMatch = $derived(state.result?.matches[0]);
+  const checkState = $derived(checker.state);
+  const display = $derived(checkState.status === "idle" ? null : STATUS_DISPLAY[checkState.status]);
+  const bestMatch = $derived(checkState.result?.matches[0]);
   // The best match's cover in the pill, when the song is (probably) in the library
-  const showCover = $derived(!!bestMatch?.coverArt && ["found", "maybe", "similar"].includes(state.status));
+  const showCover = $derived(!!bestMatch?.coverArt && ["found", "maybe", "similar"].includes(checkState.status));
 
   function openSettings() {
     backgroundMessages.sendMessage("openSettings").catch(() => {
@@ -25,11 +25,11 @@
 
   function onPillClick() {
     // Nothing to show yet
-    if (state.status === "checking") {
+    if (checkState.status === "checking") {
       return;
     }
 
-    if (state.status === "unconfigured") {
+    if (checkState.status === "unconfigured") {
       openSettings();
     } else {
       checker.expanded = !checker.expanded;
@@ -47,31 +47,48 @@
     }
   }
 
+  let badgeElement: HTMLDivElement | undefined = $state();
+
+  /** Closes the panel on a click anywhere else on the page. */
+  function onDocumentPointerDown(event: PointerEvent) {
+    if (!checker.expanded || !badgeElement) {
+      return;
+    }
+
+    // The badge lives in a shadow root: from the page, a click inside it looks like a click on the
+    // shadow host, so contains() can't tell. The composed path still holds the real element.
+    if (!event.composedPath().includes(badgeElement)) {
+      checker.expanded = false;
+    }
+  }
+
   function onClose(event: MouseEvent) {
     event.stopPropagation();
     checker.dismiss();
   }
 </script>
 
+<svelte:document onpointerdown={onDocumentPointerDown} />
+
 {#if checker.visible && display}
-  <div class="badge {checker.site.badgeClass ?? ''}">
-    {#if checker.expanded && state.status !== "checking"}
+  <div class="badge {checker.site.badgeClass ?? ''}" bind:this={badgeElement}>
+    {#if checker.expanded && checkState.status !== "checking"}
       <div class="panel">
-        {#if state.result}
-          {@const interpretation = state.result.interpretation}
+        {#if checkState.result}
+          {@const interpretation = checkState.result.interpretation}
           <p class="detected">
             Detected: <b>{interpretation.title}</b>
             {#if interpretation.artists.length}
               – {interpretation.artists.join(", ")}
             {/if}
           </p>
-          {#each state.result.matches as track (track.id)}
+          {#each checkState.result.matches as track (track.id)}
             <TrackRow {track} />
           {:else}
-            <p class="detected">No similar songs found. Searched: {state.result.queries.join(" | ")}</p>
+            <p class="detected">No similar songs found. Searched: {checkState.result.queries.join(" | ")}</p>
           {/each}
         {:else}
-          <p>{state.error}</p>
+          <p>{checkState.error}</p>
         {/if}
         <div class="actions">
           <button onclick={() => checker.recheck()}><RefreshCw size={14} />Re-check</button>
@@ -81,18 +98,18 @@
     {/if}
 
     <div
-      class="pill {state.status}"
-      title={state.track?.title}
+      class="pill {checkState.status}"
+      title={checkState.track?.title}
       role="button"
       tabindex="0"
-      aria-disabled={state.status === "checking"}
+      aria-disabled={checkState.status === "checking"}
       onclick={onPillClick}
       onkeydown={onPillKey}
     >
       {#if showCover}
         <Cover coverArt={bestMatch?.coverArt} size={22} />
       {:else}
-        <span class="icon" class:spin={state.status === "checking"}><display.icon size={16} /></span>
+        <span class="icon" class:spin={checkState.status === "checking"}><display.icon size={16} /></span>
       {/if}
       <span>{display.label}</span>
       <button class="close" title="Hide for this song" aria-label="Hide for this song" onclick={onClose}>
