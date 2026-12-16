@@ -55,22 +55,32 @@ export const NOISE_PATTERN =
 const TRAILING_NOISE_PATTERN =
   /(?<=\S)\s+(?:(?:official|video|audio|lyrics?|lyric video|visuali[sz]er|mv|m\/v|pv|hd|hq|4k|1080p|music video)\s*)+$/i;
 
-/** "どうにかなっちゃいそう！ Official Music Video" -> "どうにかなっちゃいそう！" */
+// A "・" with only emoji or symbols after it, at the end: "Song・🥀"
+const TRAILING_DECORATION_PATTERN = /\s*・(?:[\s\p{Extended_Pictographic}\p{S}]|\u200d|\ufe0f)*$/u;
+
+/** "どうにかなっちゃいそう！ Official Music Video" -> "どうにかなっちゃいそう！", "Song・🥀" -> "Song" */
 export function stripTrailingNoise(part: string) {
-  return part.replace(TRAILING_NOISE_PATTERN, "").trim();
+  return part.replace(TRAILING_DECORATION_PATTERN, "").replace(TRAILING_NOISE_PATTERN, "").trim();
 }
 
 /** Marks a different version of the same song. */
 export const VERSION_PATTERN =
   /\b(remaster(ed)?|version|ver\.?|edit|mix|remix|live|mono|stereo|demo|acoustic|instrumental|inst\.?|cover|covered|sped up|slowed|nightcore|extended|radio|karaoke|off vocal|reverb)\b/i;
 
+/**
+ * A bracket that only says the song is the uploader's own: "【Original】", "(オリジナル曲)". Not
+ * "(Original Mix)", which libraries keep in the title.
+ */
+const ORIGINAL_SONG_PATTERN = /^\s*(?:original(?: song)?|オリジナル(?:曲|ソング)?)\s*$/i;
+
 export const FEATURING_PATTERN = /^\s*(feat\.?|ft\.?|featuring|with|prod\.?|by)\s/i;
 
 /**
  * " - ", " – ", " / ", " | ", " ~ " between title and artist. Japanese punctuation can take the
- * place of the space before it: in "P丸様。- Song" the "。" belongs to the name.
+ * place of the space before it: in "P丸様。- Song" the "。" belongs to the name. Decorative
+ * lines ("y3llowx︙Song") need no spaces: they don't occur inside names.
  */
-export const SEPARATOR_PATTERN = /(?:\s+|(?<=[。、！？]))(?:[-–—~|｜／]|\/)\s+/;
+export const SEPARATOR_PATTERN = /(?:\s+|(?<=[。、！？]))(?:[-–—~|｜／]|\/)\s+|\s*[︙┊┃∥]\s*/;
 
 /**
  * "feat. X" in running text. The credit ends at the next separator or bracket, so in
@@ -92,7 +102,7 @@ export function removeSpaces(text: string) {
 /** Removes "(Official Video)", "[Lyrics]", "feat. X", hashtags, ... */
 export function stripNoise(title: string) {
   const withoutNoisyBrackets = title.replace(BRACKET_PATTERN, (bracket, inner: string) => {
-    if (NOISE_PATTERN.test(inner) || FEATURING_PATTERN.test(inner)) {
+    if (NOISE_PATTERN.test(inner) || FEATURING_PATTERN.test(inner) || ORIGINAL_SONG_PATTERN.test(inner)) {
       return " ";
     }
 

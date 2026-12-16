@@ -131,6 +131,18 @@ describe("credits", () => {
     expect(mainReading(title, "Aiobahn")).toEqual({ title: "天天天国地獄国", artists: ["Aiobahn +81", "Aiobahn"] });
   });
 
+  test("a decorative line splits artist and title without spaces", () => {
+    expect(mainReading("y3llowx︙Love Me Not・🥀【Original】", "Y3LLOW")).toEqual({
+      title: "Love Me Not",
+      artists: ["y3llowx", "Y3LLOW"],
+    });
+  });
+
+  test("'Original Mix' in brackets stays in the title, a bare 'Original' doesn't", () => {
+    expect(mainReading("Artist - Song (Original Mix)", "Artist").title).toBe("Song (Original Mix)");
+    expect(mainReading("Artist - Song 【オリジナル曲】", "Artist").title).toBe("Song");
+  });
+
   test("Japanese punctuation before a separator stays with the name", () => {
     expect(mainReading("P丸様。- Song", "Uploader")).toEqual({ title: "Song", artists: ["P丸様。", "Uploader"] });
   });

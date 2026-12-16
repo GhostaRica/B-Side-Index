@@ -204,6 +204,22 @@ describe("subtitles", () => {
   });
 });
 
+describe("decoration", () => {
+  test("finds a song from a title with a decorative separator, emoji and 【Original】", async () => {
+    // The tags of the file in the library
+    const y3llowx = fakeProvider([
+      { title: "Love Me Not", artists: ["y3llowx", "Nine Studio"], album: "Love Me Not", duration: 178 },
+    ]);
+
+    const result = await matcher.lookup(y3llowx, youtubeVideo("y3llowx︙Love Me Not・🥀【Original】", "Y3LLOW"));
+    expect(bestMatch(result)).toEqual({
+      title: "Love Me Not",
+      artists: ["y3llowx", "Nine Studio"],
+      match: "found",
+    });
+  });
+});
+
 describe("noise", () => {
   test("finds a Japanese title followed by 'Official Music Video' outside brackets", async () => {
     const nomelon = fakeProvider([{ title: "どうにかなっちゃいそう！", artists: ["NOMELON NOLEMON"] }]);
