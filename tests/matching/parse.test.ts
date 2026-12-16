@@ -92,13 +92,18 @@ describe("Bandcamp", () => {
   });
 });
 
-describe("known problems", () => {
+describe("credits", () => {
   // https://github.com/GhostaRica/B-Side-Index/issues/1
-  test.fails("a 'feat.' credit in the middle doesn't take the title with it", () => {
+  test("a 'feat.' credit in the middle doesn't take the title with it", () => {
     const title = "Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV) [Theme for PUKEY GODDESS SHOT TRICK]";
-    expect(allTitles(title, "Aiobahn")).toContain("DEMON'S SHOT [Theme for PUKEY GODDESS SHOT TRICK]");
+    expect(mainReading(title, "Aiobahn")).toEqual({
+      title: "DEMON'S SHOT [Theme for PUKEY GODDESS SHOT TRICK]",
+      artists: ["Aiobahn +81", "Aiobahn"],
+    });
   });
+});
 
+describe("known problems", () => {
   // https://github.com/GhostaRica/B-Side-Index/issues/2: YouTube translates "Topic"
   test.fails("a translated '- Topic' suffix counts as a Topic channel", () => {
     expect(mainReading("午夜鐘敲十三下", "塞壬唱片-MSR - Onderwerp").artists).toEqual(["塞壬唱片-MSR"]);

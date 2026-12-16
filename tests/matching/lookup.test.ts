@@ -93,6 +93,23 @@ describe("lookup", () => {
   });
 });
 
+describe("credits", () => {
+  // https://github.com/GhostaRica/B-Side-Index/issues/1
+  test("finds a song with a 'feat.' credit in the middle of the video title", async () => {
+    const video = youtubeVideo(
+      "Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV) [Theme for PUKEY GODDESS SHOT TRICK]",
+      "Aiobahn",
+    );
+
+    const result = await matcher.lookup(library, video);
+    expect(bestMatch(result)).toEqual({
+      title: "DEMON'S SHOT (feat. DEMONDICE)",
+      artists: ["Aiobahn +81"],
+      match: "found",
+    });
+  });
+});
+
 describe("other spellings", () => {
   // https://github.com/GhostaRica/B-Side-Index/issues/2
   test("finds a simplified Chinese title from a traditional Chinese video", async () => {
@@ -103,19 +120,6 @@ describe("other spellings", () => {
   test("finds a traditional Chinese title from a simplified Chinese video", async () => {
     const traditional = fakeProvider([{ title: "我們的愛", artists: ["Band"] }]);
     const result = await matcher.lookup(traditional, youtubeVideo("我们的爱", "Band"));
-    expect(result.status).toBe("found");
-  });
-});
-
-describe("known problems", () => {
-  // https://github.com/GhostaRica/B-Side-Index/issues/1
-  test.fails("finds a song with a 'feat.' credit in the middle of the video title", async () => {
-    const video = youtubeVideo(
-      "Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV) [Theme for PUKEY GODDESS SHOT TRICK]",
-      "Aiobahn",
-    );
-
-    const result = await matcher.lookup(library, video);
     expect(result.status).toBe("found");
   });
 });

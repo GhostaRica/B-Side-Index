@@ -60,6 +60,14 @@ describe("stripNoise", () => {
     expect(stripNoise("Song feat. Guest")).toBe("Song");
     expect(stripNoise("Song #shorts #music")).toBe("Song");
   });
+
+  // https://github.com/GhostaRica/B-Side-Index/issues/1
+  test("a credit in the middle ends at the next separator or bracket", () => {
+    expect(stripNoise("Artist feat. Guest - Song")).toBe("Artist - Song");
+    expect(stripNoise("Artist ft. Guest / Song")).toBe("Artist / Song");
+    expect(stripNoise("Song feat. Guest [Remix]")).toBe("Song [Remix]");
+    expect(stripNoise("A feat. B - Song feat. C")).toBe("A - Song");
+  });
 });
 
 describe("stripVersion", () => {

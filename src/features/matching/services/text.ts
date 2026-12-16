@@ -54,6 +54,12 @@ export const VERSION_PATTERN =
 
 export const FEATURING_PATTERN = /^\s*(feat\.?|ft\.?|featuring|with|prod\.?|by)\s/i;
 
+/**
+ * "feat. X" in running text. The credit ends at the next separator or bracket, so in
+ * "Artist feat. Guest - Song (Live)" only " feat. Guest" is a credit.
+ */
+const CREDIT_PATTERN = /\s+(?:feat\.?|ft\.?|featuring|prod\.?)\s+.*?(?=\s+(?:[-–—~|｜／]|\/)\s+|\s*[([【「『（〔]|$)/gi;
+
 /** " - ", " – ", " / ", " | ", " ~ " between title and artist. */
 export const SEPARATOR_PATTERN = /\s+(?:[-–—~|｜／]|\/)\s+/;
 
@@ -75,7 +81,7 @@ export function stripNoise(title: string) {
     return bracket;
   });
 
-  const withoutCredits = withoutNoisyBrackets.replace(/\s+(feat\.?|ft\.?|featuring|prod\.?)\s+.*$/i, "");
+  const withoutCredits = withoutNoisyBrackets.replace(CREDIT_PATTERN, "");
   const withoutHashtags = withoutCredits.replace(/\s#\S+/g, "");
   return collapseSpaces(withoutHashtags);
 }
