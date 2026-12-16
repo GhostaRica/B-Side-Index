@@ -108,6 +108,29 @@ describe("credits", () => {
       match: "found",
     });
   });
+
+  test("finds a song whose 'feat.' credit ends at a separator right after '。'", async () => {
+    // The tags of the file in the library
+    const aiobahn = fakeProvider([
+      {
+        title: "天天天国地獄国 (feat. ななひら & P丸様)",
+        artists: ["Aiobahn +81"],
+        album: "天天天国地獄0国 (feat. ななひら & P丸様)",
+        duration: 228,
+      },
+    ]);
+
+    const video = youtubeVideo(
+      "Aiobahn +81 feat. ななひら & P丸様。- 天天天国地獄国 (Official Music Video)",
+      "Aiobahn",
+    );
+    const result = await matcher.lookup(aiobahn, video);
+    expect(bestMatch(result)).toEqual({
+      title: "天天天国地獄国 (feat. ななひら & P丸様)",
+      artists: ["Aiobahn +81"],
+      match: "found",
+    });
+  });
 });
 
 describe("other spellings", () => {

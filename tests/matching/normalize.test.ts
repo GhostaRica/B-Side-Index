@@ -68,6 +68,10 @@ describe("stripNoise", () => {
     expect(stripNoise("Song feat. Guest [Remix]")).toBe("Song [Remix]");
     expect(stripNoise("A feat. B - Song feat. C")).toBe("A - Song");
   });
+
+  test("a credit also ends at a separator right after Japanese punctuation", () => {
+    expect(stripNoise("Aiobahn +81 feat. ななひら & P丸様。- 天天天国地獄国")).toBe("Aiobahn +81 - 天天天国地獄国");
+  });
 });
 
 describe("stripVersion", () => {

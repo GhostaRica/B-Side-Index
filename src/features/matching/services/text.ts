@@ -55,13 +55,19 @@ export const VERSION_PATTERN =
 export const FEATURING_PATTERN = /^\s*(feat\.?|ft\.?|featuring|with|prod\.?|by)\s/i;
 
 /**
+ * " - ", " – ", " / ", " | ", " ~ " between title and artist. Japanese punctuation can take the
+ * place of the space before it: in "P丸様。- Song" the "。" belongs to the name.
+ */
+export const SEPARATOR_PATTERN = /(?:\s+|(?<=[。、！？]))(?:[-–—~|｜／]|\/)\s+/;
+
+/**
  * "feat. X" in running text. The credit ends at the next separator or bracket, so in
  * "Artist feat. Guest - Song (Live)" only " feat. Guest" is a credit.
  */
-const CREDIT_PATTERN = /\s+(?:feat\.?|ft\.?|featuring|prod\.?)\s+.*?(?=\s+(?:[-–—~|｜／]|\/)\s+|\s*[([【「『（〔]|$)/gi;
-
-/** " - ", " – ", " / ", " | ", " ~ " between title and artist. */
-export const SEPARATOR_PATTERN = /\s+(?:[-–—~|｜／]|\/)\s+/;
+const CREDIT_PATTERN = new RegExp(
+  `\\s+(?:feat\\.?|ft\\.?|featuring|prod\\.?)\\s+.*?(?=${SEPARATOR_PATTERN.source}|\\s*[([【「『（〔]|$)`,
+  "gi",
+);
 
 export function collapseSpaces(text: string) {
   return text.replace(/\s+/g, " ").trim();
@@ -81,7 +87,8 @@ export function stripNoise(title: string) {
     return bracket;
   });
 
-  const withoutCredits = withoutNoisyBrackets.replace(CREDIT_PATTERN, "");
+  // A space, not nothing: "Artist feat. Guest。- Song" keeps a space before its separator
+  const withoutCredits = withoutNoisyBrackets.replace(CREDIT_PATTERN, " ");
   const withoutHashtags = withoutCredits.replace(/\s#\S+/g, "");
   return collapseSpaces(withoutHashtags);
 }

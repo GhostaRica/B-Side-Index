@@ -101,6 +101,15 @@ describe("credits", () => {
       artists: ["Aiobahn +81", "Aiobahn"],
     });
   });
+
+  test("a separator right after Japanese punctuation still splits artist and title", () => {
+    const title = "Aiobahn +81 feat. ななひら & P丸様。- 天天天国地獄国 (Official Music Video)";
+    expect(mainReading(title, "Aiobahn")).toEqual({ title: "天天天国地獄国", artists: ["Aiobahn +81", "Aiobahn"] });
+  });
+
+  test("Japanese punctuation before a separator stays with the name", () => {
+    expect(mainReading("P丸様。- Song", "Uploader")).toEqual({ title: "Song", artists: ["P丸様。", "Uploader"] });
+  });
 });
 
 describe("known problems", () => {
