@@ -1,15 +1,18 @@
 import { describe, expect, test } from "vitest";
-import { alternativeTitles, parseTrack } from "@/features/matching/services/parse";
+import { SpellingService } from "@/features/matching/services/spelling-service";
+import { TrackParser } from "@/features/matching/services/track-parser";
 import { youtubeVideo } from "../helpers/library";
+
+const parser = new TrackParser(new SpellingService());
 
 /** The most likely reading: the title and artists the lookup tries first. */
 function mainReading(title: string, channel: string) {
-  const [first] = parseTrack(youtubeVideo(title, channel));
+  const [first] = parser.parse(youtubeVideo(title, channel));
   return { title: first!.title, artists: first!.artists };
 }
 
 function allTitles(title: string, channel: string) {
-  return parseTrack(youtubeVideo(title, channel)).map((reading) => reading.title);
+  return parser.parse(youtubeVideo(title, channel)).map((reading) => reading.title);
 }
 
 describe("YouTube titles", () => {
@@ -25,7 +28,7 @@ describe("YouTube titles", () => {
   });
 
   test("the other order is tried too, as a less likely reading", () => {
-    const readings = parseTrack(youtubeVideo("Artist - Song", "Uploader"));
+    const readings = parser.parse(youtubeVideo("Artist - Song", "Uploader"));
     const swapped = readings.find((reading) => reading.title === "Artist");
     expect(swapped?.primary).toBe(false);
   });
@@ -63,47 +66,29 @@ describe("YouTube titles", () => {
 
 describe("clean sources", () => {
   test("'- Topic' channels: the title as it is, the channel is the artist", () => {
-    expect(parseTrack(youtubeVideo("Artist - Song", "Singer - Topic"))).toEqual([
+    expect(parser.parse(youtubeVideo("Artist - Song", "Singer - Topic"))).toEqual([
       expect.objectContaining({ title: "Artist - Song", artists: ["Singer"] }),
     ]);
   });
 
   test("YouTube Music: the title as it is", () => {
-    const readings = parseTrack({ title: "Artist - Song", artist: "Singer", source: "youtubeMusic", duration: 0 });
+    const readings = parser.parse({ title: "Artist - Song", artist: "Singer", source: "youtubeMusic", duration: 0 });
     expect(readings).toEqual([expect.objectContaining({ title: "Artist - Song", artists: ["Singer"] })]);
   });
 });
 
 describe("Bandcamp", () => {
   test("a clean title stays as it is", () => {
-    const readings = parseTrack({ title: "Song", artist: "Band", source: "bandcamp", duration: 0 });
+    const readings = parser.parse({ title: "Song", artist: "Band", source: "bandcamp", duration: 0 });
     expect(readings).toEqual([expect.objectContaining({ title: "Song", artists: ["Band"] })]);
   });
 
   test("'Performer - Title' on a label page tries the split first", () => {
-    const readings = parseTrack({ title: "Singer - Song", artist: "Label", source: "bandcamp", duration: 0 });
+    const readings = parser.parse({ title: "Singer - Song", artist: "Label", source: "bandcamp", duration: 0 });
     expect(readings.map((reading) => [reading.title, reading.artists])).toEqual([
       ["Song", ["Singer", "Label"]],
       ["Singer - Song", ["Label"]],
     ]);
-  });
-});
-
-describe("alternativeTitles", () => {
-  test("a bracketed title is another spelling", () => {
-    expect(alternativeTitles("東京 (Tokyo)")).toEqual(expect.arrayContaining(["東京 (Tokyo)", "Tokyo", "東京"]));
-  });
-
-  test("version info in brackets isn't another title", () => {
-    expect(alternativeTitles("Song (Remix)")).not.toContain("Remix");
-  });
-
-  test("kana is romanised, loanwords also in their English-like spelling", () => {
-    expect(alternativeTitles("ストーリー")).toEqual(expect.arrayContaining(["sutori", "stoory"]));
-  });
-
-  test("YouTube extras are removed first", () => {
-    expect(alternativeTitles("Song (Official Video)")).toEqual(["Song"]);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { Provider, Track } from "@/features/provider";
+import type { PageTrack } from "@/features/sites";
 
 /** An artist alias from the settings: names the user says belong to the same artist. */
 export interface ArtistAlias {
@@ -10,6 +11,14 @@ export interface ArtistAlias {
 
 /** Replaces Japanese words with their katakana reading. */
 export type KanjiReader = (text: string) => string;
+
+/** One language's other spellings of a text: romaji, the other Chinese form, ... */
+export interface LanguageSpellings {
+  /** Whether the text has characters of this language. */
+  detects(text: string): boolean;
+  /** Other ways to write the text. May include the text itself or "": the SpellingService drops those. */
+  find(text: string): string[];
+}
 
 /** The installed kanji dictionary. */
 export interface DictionaryInfo {
@@ -27,8 +36,8 @@ export type LibrarySearch = Pick<Provider, "search">;
 /** One possible reading of a page track. */
 export interface Interpretation {
   title: string;
-  /** Other spellings of the title: bracketed translations, romanised, ... */
-  alternatives: string[];
+  /** The title and its other spellings: bracketed translations, romanised, ... */
+  spellings: string[];
   artists: string[];
   /** The most likely reading. */
   primary: boolean;
@@ -54,3 +63,12 @@ export interface LookupResult {
 
 /** How well one library track matches, before it becomes a MatchedTrack. */
 export type TrackScore = Pick<MatchedTrack, "match" | "score" | "artistMatch" | "durationMatch">;
+
+/** What one lookup works with while it searches. */
+export interface LookupState {
+  pageTrack: PageTrack;
+  /** The readings of the page track, with the artists' aliases added. */
+  interpretations: Interpretation[];
+  /** Every library track that matched so far, by id. */
+  matches: Map<string, MatchedTrack>;
+}

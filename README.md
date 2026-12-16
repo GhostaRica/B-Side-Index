@@ -60,6 +60,7 @@ Third-party code bundled into the extension. Their licence texts are in
 
 - [Lucide](https://lucide.dev) icons (ISC; some icons derived from Feather, MIT)
 - [Svelte](https://svelte.dev) (MIT)
+- Simplified and traditional Chinese character pairs from the [Unicode Han Database](https://www.unicode.org/charts/unihan.html) (Unicode-3.0)
 
 The kanji support bundles code from kuromoji.js (Apache-2.0) and, if downloaded, uses its IPADIC
 dictionary (IPADIC licence; see kuromoji's NOTICE.md).

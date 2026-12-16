@@ -5,7 +5,7 @@
 import { browser, type Browser } from "wxt/browser";
 import type { ConfigService } from "@/core/config";
 import { errorMessage, type BackgroundMessage, type Failure, type Reply } from "@/core/messages";
-import { loadKanjiReader, lookup, setArtistAliases, setKanjiReader, type LookupResult } from "@/features/matching";
+import { loadKanjiReader, Matcher, type LookupResult } from "@/features/matching";
 import { CoverCache, ProviderError, Providers, type Provider } from "@/features/provider";
 import type { PageTrack } from "@/features/sites";
 import type { CachedLookup, ToolbarBadge } from "../types/library.types";
@@ -25,6 +25,7 @@ export class LibraryService {
   private readonly config: ConfigService;
   private readonly lookupCache = new Map<string, CachedLookup>();
   private readonly coverCache = new CoverCache();
+  private readonly matcher = new Matcher();
   /** Created on first use, and again after the server config changes. */
   private provider: Provider | null = null;
   /** Resolves once the config has been read. */
@@ -39,7 +40,7 @@ export class LibraryService {
   /** Call it straight away when the background starts: the browser wants its listeners right then. */
   start() {
     this.configReady = this.config.start().then(() => {
-      setArtistAliases(this.config.values["matching.aliases.artists"]);
+      this.matcher.setArtistAliases(this.config.values["matching.aliases.artists"]);
     });
 
     // Another server or other credentials: drop the connection and everything cached
@@ -51,7 +52,7 @@ export class LibraryService {
 
     // Other aliases can change the answer
     this.config.onChange("matching.", () => {
-      setArtistAliases(this.config.values["matching.aliases.artists"]);
+      this.matcher.setArtistAliases(this.config.values["matching.aliases.artists"]);
       this.lookupCache.clear();
     });
 
@@ -108,7 +109,7 @@ export class LibraryService {
 
       case "dictionaryChanged": {
         // Load it again before the next lookup; earlier results were matched without it
-        setKanjiReader(null);
+        this.matcher.setKanjiReader(null);
         this.kanjiReaderLoading = null;
         this.lookupCache.clear();
         return { ok: true };
@@ -123,10 +124,10 @@ export class LibraryService {
 
   private ensureKanjiReader() {
     this.kanjiReaderLoading ??= loadKanjiReader()
-      .then((reader) => setKanjiReader(reader))
+      .then((reader) => this.matcher.setKanjiReader(reader))
       .catch((error: unknown) => {
         console.warn("The kanji dictionary couldn't be loaded; matching continues without it", error);
-        setKanjiReader(null);
+        this.matcher.setKanjiReader(null);
       });
     return this.kanjiReaderLoading;
   }
@@ -146,7 +147,7 @@ export class LibraryService {
     }
 
     await this.ensureKanjiReader();
-    const result = await lookup(this.getProvider(), track);
+    const result = await this.matcher.lookup(this.getProvider(), track);
     this.lookupCache.set(key, { time: Date.now(), result });
     return result;
   }

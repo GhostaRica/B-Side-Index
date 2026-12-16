@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, test } from "vitest";
-import { setArtistAliases } from "@/features/matching/services/aliases";
-import { lookup } from "@/features/matching/services/lookup";
+import { beforeEach, describe, expect, test } from "vitest";
+import { Matcher, type LookupResult } from "@/features/matching";
 import { fakeProvider, youtubeVideo, type LibraryTrack } from "../helpers/library";
 
 const LIBRARY: LibraryTrack[] = [
@@ -15,58 +14,60 @@ const LIBRARY: LibraryTrack[] = [
 
 const library = fakeProvider(LIBRARY);
 
-function bestMatch(result: Awaited<ReturnType<typeof lookup>>) {
+function bestMatch(result: LookupResult) {
   const best = result.matches[0];
   return best && { title: best.title, artists: best.artists, match: best.match };
 }
 
-afterEach(() => {
-  setArtistAliases([]);
+let matcher = new Matcher();
+
+beforeEach(() => {
+  matcher = new Matcher();
 });
 
 describe("lookup", () => {
   test("found: same title and artist", async () => {
-    const result = await lookup(library, youtubeVideo("Singer - Song (Official Video)", "SingerVEVO"));
+    const result = await matcher.lookup(library, youtubeVideo("Singer - Song (Official Video)", "SingerVEVO"));
     expect(result.status).toBe("found");
     expect(bestMatch(result)).toEqual({ title: "Song", artists: ["Singer"], match: "found" });
   });
 
   test("found: same title and length, from an unrelated channel", async () => {
-    const result = await lookup(library, youtubeVideo("Song", "Random Uploads", { duration: 201 }));
+    const result = await matcher.lookup(library, youtubeVideo("Song", "Random Uploads", { duration: 201 }));
     expect(bestMatch(result)).toEqual({ title: "Song", artists: ["Singer"], match: "found" });
   });
 
   test("maybe: another version by the same artist", async () => {
-    const result = await lookup(library, youtubeVideo("Singer - Song (Acoustic)", "Singer"));
+    const result = await matcher.lookup(library, youtubeVideo("Singer - Song (Acoustic)", "Singer"));
     expect(result.status).toBe("maybe");
     const live = result.matches.find((match) => match.title === "Song (Live)");
     expect(live?.match).toBe("maybe");
   });
 
   test("similar: same title by another artist", async () => {
-    const result = await lookup(library, youtubeVideo("Nobody - Song", "Nobody"));
+    const result = await matcher.lookup(library, youtubeVideo("Nobody - Song", "Nobody"));
     expect(result.status).toBe("similar");
   });
 
   test("none: not in the library", async () => {
-    const result = await lookup(library, youtubeVideo("Singer - Unknown Track", "Singer"));
+    const result = await matcher.lookup(library, youtubeVideo("Singer - Unknown Track", "Singer"));
     expect(result.status).toBe("none");
     expect(result.matches).toEqual([]);
   });
 
   test("searches the title first, then 'artist title'", async () => {
-    const result = await lookup(library, youtubeVideo("Nobody - Unknown Track", "Nobody"));
+    const result = await matcher.lookup(library, youtubeVideo("Nobody - Unknown Track", "Nobody"));
     expect(result.queries.slice(0, 2)).toEqual(["Unknown Track", "Nobody"]);
     expect(result.queries).toContain("Nobody Unknown Track");
   });
 
   test("without a match, falls back to single words and the artist", async () => {
-    const result = await lookup(library, youtubeVideo("Nobody - Unknown Track", "Nobody"));
+    const result = await matcher.lookup(library, youtubeVideo("Nobody - Unknown Track", "Nobody"));
     expect(result.queries).toEqual(expect.arrayContaining(["Unknown", "Track"]));
   });
 
   test("stops searching once a song is found", async () => {
-    const result = await lookup(library, youtubeVideo("Singer - Song", "Singer"));
+    const result = await matcher.lookup(library, youtubeVideo("Singer - Song", "Singer"));
     expect(result.queries).toEqual(["Song", "Singer", "Singer - Song", "Singer Song"]);
   });
 
@@ -75,20 +76,34 @@ describe("lookup", () => {
       originalTitle: "YOASOBI「夜に駆ける」Official Music Video",
     });
 
-    const result = await lookup(library, video);
+    const result = await matcher.lookup(library, video);
     expect(bestMatch(result)).toEqual({ title: "夜に駆ける", artists: ["YOASOBI"], match: "found" });
   });
 
   test("artist aliases from the settings count", async () => {
-    setArtistAliases([{ name: "Singer", aliases: ["Stage Name"] }]);
-    const result = await lookup(library, youtubeVideo("Song", "Stage Name - Topic"));
+    matcher.setArtistAliases([{ name: "Singer", aliases: ["Stage Name"] }]);
+    const result = await matcher.lookup(library, youtubeVideo("Song", "Stage Name - Topic"));
     expect(bestMatch(result)).toEqual({ title: "Song", artists: ["Singer"], match: "found" });
   });
 
   test("the result shows the artists as the page has them, not the aliases", async () => {
-    setArtistAliases([{ name: "Singer", aliases: ["Stage Name"] }]);
-    const result = await lookup(library, youtubeVideo("Song", "Stage Name - Topic"));
+    matcher.setArtistAliases([{ name: "Singer", aliases: ["Stage Name"] }]);
+    const result = await matcher.lookup(library, youtubeVideo("Song", "Stage Name - Topic"));
     expect(result.interpretation.artists).toEqual(["Stage Name"]);
+  });
+});
+
+describe("other spellings", () => {
+  // https://github.com/GhostaRica/B-Side-Index/issues/2
+  test("finds a simplified Chinese title from a traditional Chinese video", async () => {
+    const result = await matcher.lookup(library, youtubeVideo("午夜鐘敲十三下", "塞壬唱片-MSR - Onderwerp"));
+    expect(bestMatch(result)).toEqual({ title: "午夜钟敲十三下", artists: ["塞壬唱片-MSR"], match: "found" });
+  });
+
+  test("finds a traditional Chinese title from a simplified Chinese video", async () => {
+    const traditional = fakeProvider([{ title: "我們的愛", artists: ["Band"] }]);
+    const result = await matcher.lookup(traditional, youtubeVideo("我们的爱", "Band"));
+    expect(result.status).toBe("found");
   });
 });
 
@@ -100,13 +115,7 @@ describe("known problems", () => {
       "Aiobahn",
     );
 
-    const result = await lookup(library, video);
-    expect(result.status).toBe("found");
-  });
-
-  // https://github.com/GhostaRica/B-Side-Index/issues/2
-  test.fails("finds a simplified Chinese title from a traditional Chinese video", async () => {
-    const result = await lookup(library, youtubeVideo("午夜鐘敲十三下", "塞壬唱片-MSR - Onderwerp"));
+    const result = await matcher.lookup(library, video);
     expect(result.status).toBe("found");
   });
 });

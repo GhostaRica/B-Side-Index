@@ -11,6 +11,7 @@
   import kuromojiLicence from "@/assets/licences/kuromoji.txt?raw";
   import lucideLicence from "@/assets/licences/lucide.txt?raw";
   import svelteLicence from "@/assets/licences/svelte.txt?raw";
+  import unicodeLicence from "@/assets/licences/unicode.txt?raw";
   import type { BrandVersion, SettingsPageProps } from "../types/settings.types";
 
   // Every settings page gets the config; this one doesn't need it
@@ -130,6 +131,13 @@
       licence: "Apache-2.0",
       note: "Reads kanji with the optional Japanese dictionary.",
       text: kuromojiLicence,
+    },
+    {
+      name: "Unicode Han Database (Unihan)",
+      url: "https://www.unicode.org/charts/unihan.html",
+      licence: "Unicode-3.0",
+      note: "Simplified and traditional Chinese characters, to match titles written in either form.",
+      text: unicodeLicence,
     },
   ];
 </script>

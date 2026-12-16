@@ -1,15 +1,9 @@
 /**
- * Kana to Hepburn romaji, hangul to Revised Romanization (approximate). Kanji is left as it is,
- * unless the optional dictionary is installed: then the background sets a kanji reader.
+ * Japanese: kana to Hepburn romaji, and English guesses for katakana loanwords. Kanji is left as
+ * it is, unless the optional dictionary is installed: then the kanji reader turns it into kana first.
  */
-import type { KanjiReader } from "../types/matching.types";
-import { collapseSpaces } from "./text";
-
-let kanjiReader: KanjiReader | null = null;
-
-export function setKanjiReader(reader: KanjiReader | null) {
-  kanjiReader = reader;
-}
+import { collapseSpaces } from "../services/text";
+import type { KanjiReader, LanguageSpellings } from "../types/matching.types";
 
 const KANA: Record<string, string> = Object.fromEntries(
   (
@@ -39,7 +33,7 @@ function withSmallVowel(previous: string, vowel: string) {
 }
 
 /** `longVowels`: write ー as a repeated vowel ("マー" -> "maa") instead of dropping it. */
-export function kanaToRomaji(input: string, { longVowels = false } = {}) {
+function kanaToRomaji(input: string, { longVowels = false } = {}) {
   const hiragana = input.replace(/[ァ-ヶ]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
   let output = "";
   let previous = ""; // romaji of the previous kana
@@ -124,39 +118,6 @@ export function kanaToRomaji(input: string, { longVowels = false } = {}) {
   return collapseSpaces(output);
 }
 
-// prettier-ignore
-const HANGUL_INITIALS = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"];
-// prettier-ignore
-const HANGUL_MEDIALS = [
-  "a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i",
-];
-
-// prettier-ignore
-const HANGUL_FINALS = [
-  "", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t",
-];
-
-function romanizeHangulSyllable(syllable: string) {
-  const index = syllable.charCodeAt(0) - 0xac00;
-  const initial = HANGUL_INITIALS[Math.floor(index / 588)] ?? "";
-  const medial = HANGUL_MEDIALS[Math.floor((index % 588) / 28)] ?? "";
-  const final = HANGUL_FINALS[index % 28] ?? "";
-  return initial + medial + final;
-}
-
-export function hangulToRoman(text: string) {
-  const romanized = text.replace(/[가-힣]+/g, (word) => {
-    let result = "";
-    for (const syllable of word) {
-      result += romanizeHangulSyllable(syllable);
-    }
-
-    return ` ${result} `;
-  });
-
-  return collapseSpaces(romanized);
-}
-
 /**
  * English spellings a katakana loanword may stand for: "ストーリー" -> "stoory", which compares equal to "story".
  * Only guesses, so they're compared exactly and never fuzzily.
@@ -187,7 +148,7 @@ function loanwordGuesses(word: string): string[] {
 }
 
 /** The text with each katakana word replaced by an English guess: one variant per guess. */
-export function loanwordVariants(text: string): string[] {
+function loanwordVariants(text: string): string[] {
   if (!text || !/[ァ-ヶ]/.test(text)) {
     return [];
   }
@@ -213,24 +174,42 @@ export function loanwordVariants(text: string): string[] {
   return [...variants];
 }
 
-/** A romanised copy of the text, or "" when there's no kana or hangul in it. */
-export function romanize(text: string | undefined) {
-  if (!text) {
-    return "";
+export class JapaneseSpellings implements LanguageSpellings {
+  /** Set once the kanji dictionary has loaded; without it kanji stays as it is. */
+  kanjiReader: KanjiReader | null = null;
+
+  /** Kana, or kanji, which could also be Chinese: then both languages add their spellings. */
+  detects(text: string) {
+    return /[\u3040-\u30ff\p{Script=Han}]/u.test(text);
   }
 
-  let readable = text;
-  if (kanjiReader && /\p{Script=Han}/u.test(text)) {
-    try {
-      readable = kanjiReader(text);
-    } catch {
-      // Fall back to romanising only the kana
+  /** "トウキョウ" -> "toukyou", "ストーリー" -> "sutori" and "stoory" */
+  find(text: string) {
+    const spellings: string[] = [];
+    const romaji = this.romanize(text);
+    if (romaji) {
+      spellings.push(romaji);
     }
+
+    spellings.push(...loanwordVariants(text));
+    return spellings;
   }
 
-  if (!/[぀-ヿ가-힣]/.test(readable)) {
-    return "";
-  }
+  /** A romanised copy of the text, or "" when there's no kana in it, even after reading the kanji. */
+  private romanize(text: string) {
+    let readable = text;
+    if (this.kanjiReader && /\p{Script=Han}/u.test(text)) {
+      try {
+        readable = this.kanjiReader(text);
+      } catch {
+        // Fall back to romanising only the kana
+      }
+    }
 
-  return hangulToRoman(kanaToRomaji(readable));
+    if (!/[\u3040-\u30ff]/.test(readable)) {
+      return "";
+    }
+
+    return kanaToRomaji(readable);
+  }
 }
